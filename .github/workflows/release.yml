@@ -7,6 +7,8 @@ on:
 
 jobs:
   publish:
+    # npm trusted publishing for dsh-session-sync is bound to the upstream repository.
+    if: github.repository_owner == 'PerryLink'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -89,6 +91,7 @@ jobs:
 
   release:
     needs: publish
+    if: github.repository_owner == 'PerryLink'
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -98,7 +98,7 @@ test('workbench HTTP API: status, validation, masked remote, probe+complete, job
   const caseVariantInput = process.platform === 'win32' ? [A, A.toUpperCase(), B] : [A, B]
   assert.equal((await post({ action: 'save', patch: { workspacePaths: caseVariantInput } })).status, 200)
   assert.equal(harness.saved.length, 1)
-  assert.deepEqual(harness.saved[0].workspacePaths, process.platform === 'win32' ? [A, B] : [A, A.toUpperCase(), B])
+  assert.deepEqual(harness.saved[0].workspacePaths, [A, B])
 
   // masked remote echo is not persisted as the actual value
   const before = harness.saved.length
