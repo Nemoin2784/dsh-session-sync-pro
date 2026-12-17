@@ -94,7 +94,9 @@ test('workbench HTTP API: status, validation, masked remote, probe+complete, job
   assert.equal((await post({ action: 'save', patch: { workspacePaths: [path.join(ROOT, 'not-registered')] } })).status, 400)
   assert.equal((await post({ action: 'save', patch: { workspaceSyncMode: 'weird' } })).status, 400)
   assert.equal((await post({ action: 'save', patch: { branch: 'bad branch' } })).status, 400)
-  assert.equal((await post({ action: 'save', patch: { workspacePaths: [A, A.toUpperCase(), B] } })).status, 200)
+  // Case-variant spelling is an alias only on case-insensitive Windows; on POSIX it is a different, unregistered path.
+  const caseVariantInput = process.platform === 'win32' ? [A, A.toUpperCase(), B] : [A, B]
+  assert.equal((await post({ action: 'save', patch: { workspacePaths: caseVariantInput } })).status, 200)
   assert.equal(harness.saved.length, 1)
   assert.deepEqual(harness.saved[0].workspacePaths, process.platform === 'win32' ? [A, B] : [A, A.toUpperCase(), B])
 
