@@ -77,6 +77,9 @@ import {
   readProjectionState,
 } from './lib/projection.mjs'
 import { readSessionHeader } from './lib/sessionlog.mjs'
+import { WorkspaceScope, normalizeWorkspacePolicy, normalizeWorkspacePath } from './lib/workspace-scope.mjs'
+import { attachWorkbench } from './lib/workbench.mjs'
+import { redactText } from './lib/sanitize.mjs'
 
 export const name = PLUGIN_NAME
 
@@ -145,6 +148,9 @@ export function probeIgnorableAppend(sessionData) {
  * @property {boolean} [registerCommand] 注册 /sync 命令。
  * @property {boolean} [registerTools] tools 服务存在时注册 sync_* 工具。
  * @property {boolean} [repairAfterPull] pull 后补齐宿主派生缓存（标题投影 + workspace 分组），默认 true。
+ * @property {'all'|'selected'} [workspaceSyncMode] 工作区同步范围：all（默认）全部；selected 仅上传与导入所选工作区。
+ * @property {string[]} [workspacePaths] 所选工作区的本机绝对路径（仅 workspaceSyncMode=selected 时生效；至少一项）。
+ * @property {boolean} [workbenchSetupComplete] 图形设置页的引导是否已由用户确认完成（仅影响界面进度，不影响同步）。
  */
 // Service Definition — Config: the plugin's public configuration contract
 // (Schemastery schema), validated loudly at load by resolveConfig.
@@ -179,6 +185,9 @@ export const Config = Schema.object({
   registerCommand: Schema.boolean().default(DEFAULTS.REGISTER_COMMAND),
   registerTools: Schema.boolean().default(DEFAULTS.REGISTER_TOOLS),
   repairAfterPull: Schema.boolean().default(DEFAULTS.REPAIR_AFTER_PULL),
+  workspaceSyncMode: Schema.union(['all', 'selected']).default(DEFAULTS.WORKSPACE_SYNC_MODE),
+  workspacePaths: Schema.array(Schema.string()).default([...DEFAULTS.WORKSPACE_PATHS]),
+  workbenchSetupComplete: Schema.boolean().default(DEFAULTS.WORKBENCH_SETUP_COMPLETE),
 })
 
 /**
@@ -187,7 +196,7 @@ export const Config = Schema.object({
  * @returns {Required<Config>} 校验后的配置。
  */
 export function resolveConfig(config = {}) {
-  const resolved = {
+  const resolved = /** @type {any} */ ({
     enabled: config.enabled ?? DEFAULTS.ENABLED,
     backend: config.backend ?? DEFAULTS.BACKEND,
     sessionRoot: config.sessionRoot ?? DEFAULTS.SESSION_ROOT,
@@ -215,13 +224,32 @@ export function resolveConfig(config = {}) {
     registerCommand: config.registerCommand ?? DEFAULTS.REGISTER_COMMAND,
     registerTools: config.registerTools ?? DEFAULTS.REGISTER_TOOLS,
     repairAfterPull: config.repairAfterPull ?? DEFAULTS.REPAIR_AFTER_PULL,
-  }
+    workspaceSyncMode: config.workspaceSyncMode ?? DEFAULTS.WORKSPACE_SYNC_MODE,
+    workspacePaths: config.workspacePaths ?? DEFAULTS.WORKSPACE_PATHS,
+    workbenchSetupComplete: config.workbenchSetupComplete ?? DEFAULTS.WORKBENCH_SETUP_COMPLETE,
+  })
   if (resolved.enabled === false) return resolved
   if (!Object.values(BACKENDS).includes(/** @type {any} */ (resolved.backend))) {
     throw backendUnsupported(/** @type {any} */ (resolved.backend))
   }
   if (!Object.values(CONFIRM_CHANNELS).includes(resolved.confirmVia)) {
     throw badConfig(`confirmVia ${JSON.stringify(resolved.confirmVia)} must be one of auto|userQuestions|approval`)
+  }
+  if (resolved.workspaceSyncMode !== 'all' && resolved.workspaceSyncMode !== 'selected') {
+    throw badConfig(`workspaceSyncMode ${JSON.stringify(resolved.workspaceSyncMode)} must be one of all|selected`)
+  }
+  try {
+    const policy = normalizeWorkspacePolicy({ mode: resolved.workspaceSyncMode, paths: resolved.workspacePaths }, 'workspaceSync')
+    resolved.workspaceSyncMode = policy.mode
+    resolved.workspacePaths = [...policy.paths]
+  } catch (error) {
+    throw badConfig(messageOf(error))
+  }
+  if (resolved.workspaceSyncMode === 'selected' && resolved.workspacePaths.length === 0) {
+    throw badConfig('workspaceSyncMode "selected" requires at least one workspace in workspacePaths')
+  }
+  if (typeof resolved.workbenchSetupComplete !== 'boolean') {
+    throw badConfig('workbenchSetupComplete must be a boolean')
   }
   if (typeof resolved.gitBin !== 'string' || resolved.gitBin.length === 0) {
     throw badConfig('gitBin must be a non-empty string')
@@ -901,6 +929,14 @@ export function apply(ctx, config = {}) {
     timeoutMs: resolved.commandTimeoutMs,
   })
 
+  const workspaceScope = new WorkspaceScope({
+    mode: resolved.workspaceSyncMode,
+    paths: resolved.workspacePaths,
+    sessionRoot,
+    repoDir,
+    cwdMap: resolved.cwdMap,
+    getRegistry: () => ctx.get('workspaceRegistry'),
+  })
   const engineDeps = {
     git,
     sessionRoot,
@@ -925,6 +961,7 @@ export function apply(ctx, config = {}) {
     storagesRoot,
     ctx,
     repairAfterPull: resolved.repairAfterPull,
+    workspaceScope,
   }
   const engine = resolved.backend === BACKENDS.ENCRYPTED
     ? new EncryptedBackend({
@@ -1206,6 +1243,38 @@ export function apply(ctx, config = {}) {
       return () => clearInterval(timer)
     }, `${PLUGIN_NAME}.periodic-pull`)
   }
+
+  // 设置页控制面：默认沿用 webServer 的登录认证；只暴露脱敏后的状态和固定白名单操作。
+  const probeGit = makeRunGit(ctx.subprocess, {
+    gitBin: resolved.gitBin,
+    graceMs: resolved.graceMs,
+    commandTimeoutMs: Math.min(resolved.commandTimeoutMs, 25_000),
+    maxOutputBytes: Math.min(resolved.maxOutputBytes, 65_536),
+  })
+  attachWorkbench(ctx, {
+    engine,
+    resolved,
+    workspaceScope,
+    sessionRoot,
+    repoDir,
+    getMeta: async () => {
+      await metaOps
+      return ensureMeta()
+    },
+    probeRemote: async (remote, branch) => {
+      const started = Date.now()
+      try {
+        const outcome = await probeGit(['ls-remote', '--heads', '--', remote, `refs/heads/${branch}`], { cwd: sessionRoot })
+        if (outcome.code !== 0) {
+          const detail = redactText(String(outcome.stderr || outcome.stdout || `git 退出码 ${outcome.code}`)).slice(0, 600)
+          return { ok: false, latencyMs: Date.now() - started, error: detail }
+        }
+        return { ok: true, latencyMs: Date.now() - started, branchExists: String(outcome.stdout).trim().length > 0 }
+      } catch (error) {
+        return { ok: false, latencyMs: Date.now() - started, error: redactText(messageOf(error)).slice(0, 600) }
+      }
+    },
+  })
 }
 
 export {

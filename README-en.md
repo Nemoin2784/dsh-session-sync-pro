@@ -7,7 +7,7 @@
 
 # dsh-session-sync
 
-Current version `0.3.19`.
+Current version `0.4.0` ([Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro), the Settings GUI fork based on PerryLink's `dsh-session-sync` 0.3.19).
 
 **Mirror your session store into a git repository you control — sync across devices, keep both sides on conflict, never lose a turn.**
 
@@ -31,12 +31,13 @@ Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
 [![Gitee](https://img.shields.io/badge/Gitee-mirror-C71D23?style=flat-square&labelColor=2B3245&logo=gitee)](https://gitee.com/perrylink/dsh-session-sync)
 
 ```sh
-dsh plugin --profile <name> add dsh-session-sync
+   # source install from this GUI fork
+   dsh plugin --profile <name> add github:Nemoin2784/dsh-session-sync-pro
 ```
 
 </div>
 
-<sub>Community plugin, not affiliated with DeepSeek. This is the only official repository, maintained by PerryLink; same-name repositories under other accounts are not affiliated. Gitee is a mirror.</sub>
+<sub>Community plugin, not affiliated with DeepSeek. This repository is the Settings GUI fork maintained by Nemoin2784, based on PerryLink's `dsh-session-sync` (Apache-2.0); the upstream repository is [PerryLink/dsh-session-sync](https://github.com/PerryLink/dsh-session-sync), whose source install URL is `git+https://github.com/PerryLink/dsh-session-sync.git`.</sub>
 
 ## What it is
 
@@ -54,15 +55,13 @@ dsh plugin --profile <name> add dsh-session-sync
 1. **Install** (pick one channel):
 
    ```sh
-   # git channel (latest main; equivalent to git+https://github.com/PerryLink/dsh-session-sync.git)
-   dsh plugin --profile web add github:PerryLink/dsh-session-sync
-   # npm channel (published releases)
-   dsh plugin --profile web add dsh-session-sync
-   # tarball channel: pnpm pack in this repo, then
-   dsh plugin --profile web add ./dsh-session-sync-<version>.tgz
+   # git channel (latest main; equivalent to git+https://github.com/Nemoin2784/dsh-session-sync-pro.git)
+   dsh plugin --profile web add github:Nemoin2784/dsh-session-sync-pro
+   # tarball channel: download dsh-session-sync-0.4.0.tgz from this repository's GitHub Release
+   dsh plugin --profile web add ./dsh-session-sync-0.4.0.tgz
    ```
 
-   No build step — `index.mjs` and `lib/` are the shipped artifacts.
+   No build step — `index.mjs`, `client.js`, and `lib/` are the shipped artifacts.
 
 2. **Minimal config** (point it at a **private** git remote in your profile patch):
 
@@ -88,6 +87,17 @@ dsh plugin --profile <name> add dsh-session-sync
 
 **Uninstall**: `dsh plugin --profile web remove dsh-session-sync` (or remove the row from the profile patch).
 
+## Settings GUI and guided setup
+
+Open **DeepSeek Harness → Settings → Session Sync** in the profile where the plugin is enabled:
+
+1. **Connection** — review or edit the remote and branch; changes are written to this device's DSH profile and credentials remain masked.
+2. **Connectivity check** — run the read-only remote probe (it never commits or pushes).
+3. **Workspace scope** — keep **All workspaces** (the original default) or choose **Selected workspaces only** and tick workspaces from the live DSH list. Unselected sessions are neither uploaded nor imported, and existing remote or local sessions are not deleted.
+4. **Finish** — save progress and complete the four-step guide. The manual sync panel can then push local sessions, pull remote updates, or check repository status; `/sync`, the `sync_*` tools, and automatic modes keep using the same saved configuration.
+
+The GUI reads only configuration, sync metadata, and sanitized status — never conversation bodies.
+
 ## Core capabilities
 
 `dsh-session-sync` turns the session store into a versioned git mirror on the host and hands the sync action to your remote:
@@ -96,6 +106,7 @@ dsh plugin --profile <name> add dsh-session-sync
 - **`sync_status` / `sync_pull` / `sync_push` tools** — the same surface for the model, inside a turn.
 - **Append-only conflict resolution** — session logs are append-only; on any divergence the plugin keeps **both** sides (local version kept, remote version preserved as fork files) and never silently overwrites. Diverged sessions can also fork at the session level.
 - **Auto modes** — pull on start, push after every closed turn, and periodic pull, all configurable and all reversible.
+- **Guided settings GUI and workspace filtering** — four-step setup with live status, plus per-device selection of which workspaces participate in upload and import.
 - **Confirmation-gated writes** — `pull`/`push` ask first (through `userQuestions` or `approval`); read-only surfaces never ask; with no answerer the operation fails closed.
 
 ```text

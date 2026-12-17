@@ -1,6 +1,18 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.0] - 2026-12-16
+
+First release of the GUI fork maintained by Nemoin2784, based on PerryLink/dsh-session-sync 0.3.19.
+
+### Added
+
+- **DSH 设置图形界面**：新增 `./client` 设置页（零构建，随包发布），在「设置 → 会话同步」提供四步配置引导（连接参数、同步范围、只读连接检测、完成配置）、真实进度与脱敏状态、已保存同步控制台及最近推拉/错误摘要。原有 `/sync` 命令、`sync_*` 工具和自动模式继续工作。
+- **按工作区选择同步范围**：新增 `workspaceSyncMode`（`all` / `selected`）、`workspacePaths` 与 `workbenchSetupComplete` 配置；所选策略仅保存在本机 profile，未选工作区的会话不上行、不导入，也不删除远端或本机已有会话。
+
+### Fixed
+
+- 连接检测的错误与结果脱敏改用已导入的 `redactText`，修复探测失败时出现 `redactText is not defined` 的问题。
+- 修正图形界面开关在深色主题下的对比度，启用状态使用固定的蓝色强调色。
 
 ## [0.3.19] - 2026-12-15
 

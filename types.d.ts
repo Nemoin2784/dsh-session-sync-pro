@@ -135,6 +135,16 @@ export interface Config {
    */
   importMode?: 'all' | 'non-archived'
   /**
+   * 工作区同步范围（默认 'all'）：'all' 保持原有行为，全部工作区都参与上行与导入；
+   * 'selected' 只让 `workspacePaths` 中的工作区参与，未选工作区的会话不上行、
+   * 不导入，远端与本机已有内容也不会被删除。策略按设备保存在本机配置。
+   */
+  workspaceSyncMode?: 'all' | 'selected'
+  /** `workspaceSyncMode: 'selected'` 时选择的工作区本机绝对路径；至少一项。 */
+  workspacePaths?: string[]
+  /** 图形设置页的四步配置引导是否已完成（仅影响界面进度，不影响同步能力）。 */
+  workbenchSetupComplete?: boolean
+  /**
    * fork 保留窗口（天；默认 0 = 关闭）。> 0 时每次推送前删除超过窗口的
    * **已提交** fork 文件；未提交的 fork 永远留给人工。删除的字节留在镜像
    * 历史里。sync up 仍然全量备份每个会话。

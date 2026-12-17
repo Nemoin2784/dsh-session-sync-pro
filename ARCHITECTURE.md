@@ -36,6 +36,9 @@
 | `lib/gate.mjs` | Confirmation gate + session-event adaptive gate |
 | `lib/repair.mjs` | Post-pull top-up of the host's derived caches: session titles (`session_projcache`) and workspace grouping (`workspace.json`). Additive only; never fails a pull |
 | `lib/domain.mjs` | The `session-sync` storage-domain spec (state table, singleton key) |
+| `lib/workspace-scope.mjs` | Per-device workspace policy: normalizes `workspaceSyncMode` / `workspacePaths`, matches exact workspace roots (never prefix matches), and fails closed for unknown paths |
+| `lib/workbench.mjs` | Host route behind the settings GUI: sanitized status, whitelisted config edits through the public config editor, read-only remote probe, completion, and serialized manual sync jobs |
+| `client.js` | Web settings view registered into DSH settings slots: guided progress, connection form, workspace selector, and a manual sync control panel |
 
 ## Data flow
 
@@ -48,6 +51,12 @@ $DSH_HOME/sessions ──byte mirror──▶ <repoDir>/sessions ──git──
 3. **Push/pull** move commits to/from the configured remote over `ctx.subprocess`-driven git.
 4. **Restore projection (`cwdMap`)** — a cross-OS session's `header.cwd` is not natively absolute on the receiving host, so neither the workspace index nor the JSONL backend can read it. On restore, `lib/cwdmap.mjs` maps the origin prefix to a local path (longest prefix, segment boundary), `lib/projection.mjs` rewrites the **first frame of the local copy only**, and the file lands at `<projectKey(mapped cwd)>/<sessionId>/<file>` — the same formula the host validates. The mirror keeps the origin device's bytes; on push the original header frame is reattached, so the remote sees only the locally appended frames (byte-identical append-only merge, no fork churn). Without a mapping entry a cross-platform cwd goes read-only to `<sessionRoot>/--unmapped--` (visible, `cwdUnmapped` in status, never a push source) and its mapped directory is created so the host can group it.
 5. **Import pass (every pull)** — after the merge (or with no new remote commits at all) the pull re-runs the restore into the live store. This decouples *import* from *merge*: a config change (`importMode`, `cwdMap`) takes effect on the next pull instead of waiting for the remote to advance, and unchecking `importMode: non-archived` re-imports the full list because the backup still holds every session. Existing local copies are never deleted by the import filter; it only decides what is written.
+
+## Workspace scope and settings workbench
+
+`workspaceSyncMode: all` keeps the original behavior. In `selected` mode the host passes a `WorkspaceScope` to mirror/restore, so only exact selected workspace roots are uploaded or imported; unselected sessions already on the remote or locally are left in place. The policy is stored per device in the DSH profile, not in the shared repository.
+
+The optional settings GUI is a zero-build `./client` export that registers into DSH's settings page. It talks to the host-only workbench route for status, a sanitized read-only remote probe, whitelisted configuration patches (written through the public config editor), and serialized manual pull/push/status jobs. Completion is persisted only after a successful probe. Remote credentials are masked, and job summaries omit conversation bodies; the original `/sync` commands, `sync_*` tools, and auto modes remain unchanged and continue to use the same saved configuration.
 
 ## Archive status and import filtering
 

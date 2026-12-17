@@ -1,16 +1,16 @@
 {
   "name": "dsh-session-sync",
-  "description": "Cross-device sync for DeepSeek Harness sessions: a dedicated git mirror of the session store, append-only three-way merge with keep-both + fork conflict resolution, /sync command, sync_pull/sync_push/sync_status tools, and configurable auto push/pull",
-  "version": "0.3.19",
+  "description": "Cross-device sync for DeepSeek Harness sessions with a built-in Settings workbench: guided setup, per-workspace bidirectional sync selection, append-only keep-both merge, /sync command, sync_* tools, and configurable auto push/pull",
+  "version": "0.4.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/PerryLink/dsh-session-sync.git"
+    "url": "git+https://github.com/Nemoin2784/dsh-session-sync-pro.git"
   },
-  "homepage": "https://github.com/PerryLink/dsh-session-sync#readme",
+  "homepage": "https://github.com/Nemoin2784/dsh-session-sync-pro#readme",
   "bugs": {
-    "url": "https://github.com/PerryLink/dsh-session-sync/issues"
+    "url": "https://github.com/Nemoin2784/dsh-session-sync-pro/issues"
   },
-  "author": "PerryLink",
+  "author": "PerryLink; GUI fork maintained by Nemoin2784",
   "type": "module",
   "main": "./index.mjs",
   "types": "./types.d.ts",
@@ -21,10 +21,12 @@
     },
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json",
+    "./client": "./client.js",
     "./locale/*.json": "./locale/*.json"
   },
   "files": [
     "index.mjs",
+    "client.js",
     "types.d.ts",
     "lib",
     "cordis.patch.yml",
@@ -52,6 +54,13 @@
       "network:egress",
       "subprocess"
     ],
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    },
     "labels": []
   },
   "dshWorkshop": {
