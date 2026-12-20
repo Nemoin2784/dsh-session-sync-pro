@@ -49,6 +49,7 @@ import {
 } from './lib/errors.mjs'
 import {
   assertNestingSafe,
+  resolveDshHome,
   resolveRepoDir,
   resolveSessionRoot,
   resolveStoragesRoot,
@@ -151,6 +152,7 @@ export function probeIgnorableAppend(sessionData) {
  * @property {'all'|'selected'} [workspaceSyncMode] 工作区同步范围：all（默认）全部；selected 仅上传与导入所选工作区。
  * @property {string[]} [workspacePaths] 所选工作区的本机绝对路径（仅 workspaceSyncMode=selected 时生效；至少一项）。
  * @property {boolean} [workbenchSetupComplete] 图形设置页的引导是否已由用户确认完成（仅影响界面进度，不影响同步）。
+ * @property {boolean} [syncDeliverables] 是否同步所选工作区的整份普通文件（默认 false；不跟随符号链接，自动排除依赖目录/凭据文件；与全局工作区范围一致，双向不删除本地文件）。
  */
 // Service Definition — Config: the plugin's public configuration contract
 // (Schemastery schema), validated loudly at load by resolveConfig.
@@ -188,6 +190,7 @@ export const Config = Schema.object({
   workspaceSyncMode: Schema.union(['all', 'selected']).default(DEFAULTS.WORKSPACE_SYNC_MODE),
   workspacePaths: Schema.array(Schema.string()).default([...DEFAULTS.WORKSPACE_PATHS]),
   workbenchSetupComplete: Schema.boolean().default(DEFAULTS.WORKBENCH_SETUP_COMPLETE),
+  syncDeliverables: Schema.boolean().default(DEFAULTS.SYNC_DELIVERABLES),
 })
 
 /**
@@ -227,6 +230,7 @@ export function resolveConfig(config = {}) {
     workspaceSyncMode: config.workspaceSyncMode ?? DEFAULTS.WORKSPACE_SYNC_MODE,
     workspacePaths: config.workspacePaths ?? DEFAULTS.WORKSPACE_PATHS,
     workbenchSetupComplete: config.workbenchSetupComplete ?? DEFAULTS.WORKBENCH_SETUP_COMPLETE,
+    syncDeliverables: config.syncDeliverables ?? DEFAULTS.SYNC_DELIVERABLES,
   })
   if (resolved.enabled === false) return resolved
   if (!Object.values(BACKENDS).includes(/** @type {any} */ (resolved.backend))) {
@@ -250,6 +254,9 @@ export function resolveConfig(config = {}) {
   }
   if (typeof resolved.workbenchSetupComplete !== 'boolean') {
     throw badConfig('workbenchSetupComplete must be a boolean')
+  }
+  if (typeof resolved.syncDeliverables !== 'boolean') {
+    throw badConfig('syncDeliverables must be a boolean')
   }
   if (typeof resolved.gitBin !== 'string' || resolved.gitBin.length === 0) {
     throw badConfig('gitBin must be a non-empty string')
@@ -298,12 +305,9 @@ export function resolveConfig(config = {}) {
   if (typeof resolved.commitEmail !== 'string' || resolved.commitEmail.trim().length === 0) {
     throw badConfig('commitEmail must be a non-empty string')
   }
-  if (resolved.sessionRoot === '' && process.env.DSH_HOME === undefined) {
-    throw badConfig('sessionRoot is empty and $DSH_HOME is not set; run under dsh or set sessionRoot explicitly')
-  }
-  if (resolved.repoDir === '' && process.env.DSH_HOME === undefined) {
-    throw badConfig('repoDir is empty and $DSH_HOME is not set; run under dsh or set repoDir explicitly')
-  }
+  const dshHome = resolveDshHome()
+  resolveSessionRoot(resolved.sessionRoot, dshHome)
+  resolveRepoDir(resolved.repoDir, dshHome)
   return resolved
 }
 
@@ -841,8 +845,9 @@ export function apply(ctx, config = {}) {
   const warn = (message) => logger.warn(message)
   const eventGate = makeEventGate(KNOWN_SESSION_EVENT_TYPES, probeIgnorableAppend(ctx.get('sessionData')))
 
-  const sessionRoot = resolveSessionRoot(resolved.sessionRoot)
-  const repoDir = resolveRepoDir(resolved.repoDir)
+  const dshHome = resolveDshHome()
+  const sessionRoot = resolveSessionRoot(resolved.sessionRoot, dshHome)
+  const repoDir = resolveRepoDir(resolved.repoDir, dshHome)
   assertNestingSafe(sessionRoot, repoDir)
   // 宿主 storages 根：派生缓存（投影缓存 / workspace 分组）的所在，pull 后补齐用。
   // 与 sessionRoot 同源（都挂在 $DSH_HOME 下），但宿主允许两者各自覆盖，因此单独解析。
@@ -994,6 +999,9 @@ export function apply(ctx, config = {}) {
     ctx,
     repairAfterPull: resolved.repairAfterPull,
     workspaceScope,
+    syncDeliverables: resolved.syncDeliverables,
+    dshRoot: dshHome,
+    getRegistry: () => ctx.get('workspaceRegistry'),
   }
   const engine = resolved.backend === BACKENDS.ENCRYPTED
     ? new EncryptedBackend({

@@ -219,6 +219,7 @@ window.__ModuleLoader__.load({
         autoPull: c.autoPullOnStart === true,
         autoPush: c.autoPushOnTurnEnd === true,
         importMode: c.importMode || 'all',
+        autoFiles: c.syncDeliverables === true,
         mode: c.workspaceSyncMode || 'all',
         paths: Array.isArray(c.workspacePaths) ? c.workspacePaths.slice() : [],
       }
@@ -233,6 +234,7 @@ window.__ModuleLoader__.load({
         autoPullOnStart: d.autoPull === true,
         autoPushOnTurnEnd: d.autoPush === true,
         importMode: d.importMode,
+        syncDeliverables: d.autoFiles === true,
         workspaceSyncMode: d.mode,
         workspacePaths: d.mode === 'selected' ? d.paths.slice() : d.paths.slice(),
       }
@@ -284,6 +286,9 @@ window.__ModuleLoader__.load({
         if (r.workspaceFiltered) add('范围外未上传', r.workspaceFiltered)
         if (r.workspaceScopePreserved) add('保留范围外镜像', r.workspaceScopePreserved)
         if (r.workspaceUnknown) add('归属不明已跳过', r.workspaceUnknown)
+        if (r.syncDeliverables) add('整工作区文件同步', r.deliverablesWorkspaces || r.deliverablesWorkspaceSkipped ? `${r.deliverablesWorkspaces || 0} 个就绪` : '已启用')
+        if (r.deliverablesMirrored) add('待同步文件变更', r.deliverablesMirrored)
+        if (r.deliverablesSkippedSensitive) add('已跳过凭据类文件', r.deliverablesSkippedSensitive)
       } else if (job.op === 'push') {
         if (r.head) add('提交', r.head)
         add('新镜像文件', r.mirrored)
@@ -294,6 +299,11 @@ window.__ModuleLoader__.load({
         if (r.workspaceFiltered) add('范围外未上传', r.workspaceFiltered)
         if (r.workspaceScopePreserved) add('保留范围外镜像', r.workspaceScopePreserved)
         if (r.workspaceUnknown) add('归属不明已跳过', r.workspaceUnknown)
+        if (r.deliverablesWorkspaces) add('文件同步工作区', r.deliverablesWorkspaces)
+        if (r.deliverablesMirrored) add('写入工作区文件', r.deliverablesMirrored)
+        if (r.deliverablesDeleted) add('清理远端旧文件', r.deliverablesDeleted)
+        if (r.deliverablesSkippedSensitive) add('已跳过凭据类文件', r.deliverablesSkippedSensitive)
+        if (r.deliverablesSkippedSymlinks) add('跳过符号链接', r.deliverablesSkippedSymlinks)
       } else {
         if (r.head) add('合并提交', r.head)
         add('直接采用', r.adopted)
@@ -306,6 +316,11 @@ window.__ModuleLoader__.load({
         if (r.workspaceSkipped) add('范围外未导入', r.workspaceSkipped)
         if (r.workspacePruneSkipped) add('范围外删除保留', r.workspacePruneSkipped)
         if (r.workspaceUnknown) add('归属不明已跳过', r.workspaceUnknown)
+        if (r.deliverablesRestored) add('恢复工作区文件', r.deliverablesRestored)
+        if (r.deliverablesForks) add('文件冲突副本', r.deliverablesForks)
+        if (r.deliverablesMergedForks) add('保留远端文件副本', r.deliverablesMergedForks)
+        if (r.deliverablesUnchanged) add('文件已是最新', r.deliverablesUnchanged)
+        if (r.deliverablesUnsafe) add('不安全工作区已跳过', r.deliverablesUnsafe)
       }
       return chips
     }
@@ -322,10 +337,10 @@ window.__ModuleLoader__.load({
       }
       if (job.op === 'push') {
         const dest = r.remote ? `到 ${r.remote}` : '到远端'
-        return `已推送${dest}${r.mirrored ? `，本次写入 ${r.mirrored} 个镜像文件` : ''}`
+        return `已推送${dest}${r.mirrored ? `，本次写入 ${r.mirrored} 个会话镜像文件` : ''}${r.deliverablesMirrored ? `、${r.deliverablesMirrored} 个工作区文件` : ''}`
       }
       if (r.pulled || r.merged) {
-        return `拉取完成${r.restored ? `，已恢复 ${r.restored} 个会话文件` : ''}${r.diverged ? `；${r.diverged} 处内容分叉已保留双方` : ''}`
+        return `拉取完成${r.restored ? `，已恢复 ${r.restored} 个会话文件` : ''}${r.deliverablesRestored ? `、${r.deliverablesRestored} 个工作区文件` : ''}${r.diverged ? `；${r.diverged} 处内容分叉已保留双方` : ''}`
       }
       return `远端没有新的提交${r.restored ? `，并从镜像补齐 ${r.restored} 个会话文件` : ''}`
     }
@@ -609,7 +624,13 @@ window.__ModuleLoader__.load({
               h('span', { className: 'sswb-track', 'aria-hidden': 'true' }),
               h('span', null,
                 h('span', { className: 'sswb-switch-title', style: { display: 'block' } }, '启动 DSH 时自动拉取'),
-                h('span', { className: 'sswb-switch-desc', style: { display: 'block' } }, '保留 autoPullOnStart；启动时只导入所选工作区的会话。')))), 
+                h('span', { className: 'sswb-switch-desc', style: { display: 'block' } }, '保留 autoPullOnStart；启动时只导入所选工作区的会话。'))),
+            h('label', { className: 'sswb-switch' },
+              h('input', { type: 'checkbox', checked: draft.autoFiles === true, onChange: (e) => updateDraft({ autoFiles: e.target.checked }) }),
+              h('span', { className: 'sswb-track', 'aria-hidden': 'true' }),
+              h('span', null,
+                h('span', { className: 'sswb-switch-title', style: { display: 'block' } }, '同时同步所选工作区的文件'),
+                h('span', { className: 'sswb-switch-desc', style: { display: 'block' } }, '可选（默认关闭）：镜像所选工作区的普通项目文件，自动跳过 .git、依赖目录、符号链接和凭据；拉取不覆盖或删除本地不同内容，冲突时另存副本。')))), 
           h('div', { className: 'sswb-field', style: { maxWidth: '420px' } },
             h('label', { className: 'sswb-label', htmlFor: 'sswb-import-mode' }, h('span', null, '拉取后的导入策略')),
             h('select', { id: 'sswb-import-mode', className: 'sswb-input', value: draft.importMode, onChange: (e) => updateDraft({ importMode: e.target.value }) },
@@ -768,7 +789,7 @@ window.__ModuleLoader__.load({
             h('div', { className: 'sswb-meta-item' }, h('div', { className: 'sswb-meta-label' }, '当前设备标识'), h('div', { className: 'sswb-meta-value' }, state.meta.deviceShort || '尚未生成'))),
           state.meta.lastError ? h('div', { className: 'sswb-banner warn', style: { marginTop: '10px' } }, icon('warn', 15), h('span', null, `插件记录的上次同步错误：${state.meta.lastError}`)) : null),
         h('div', { className: 'sswb-footer' },
-          h('span', null, `图形控制台 ${state.workbenchVersion || '1.0.0'} · 本地增强包，沿用 dsh-session-sync ${config.backend || 'git'} 引擎`),
+            h('span', null, `图形控制台 ${state.workbenchVersion || '1.1.0'} · 本地增强包，沿用 dsh-session-sync ${config.backend || 'git'} 引擎`),
           h('span', null, '配置与同步数据保存在本机；界面不会读取会话正文。')))
     }
 

@@ -3,7 +3,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import path from 'node:path'
+import os from 'node:os'
 import {
+  resolveDshHome,
   resolveSessionRoot,
   resolveRepoDir,
   assertNestingSafe,
@@ -13,6 +15,7 @@ import {
   sessionIdOfForkPath,
   forkFileName,
 } from '../lib/paths.mjs'
+import { resolveConfig } from '../index.mjs'
 
 // 路径解析函数返回原生（平台相关）绝对路径：期望值用同一 node:path 原语
 // 计算，保证测试在 Windows（反斜杠）与 POSIX（正斜杠）都成立。
@@ -26,6 +29,23 @@ test('repoDir resolves to $DSH_HOME/dsh-session-sync/repo when unset', () => {
   assert.equal(resolveRepoDir('', '/home/u/.dsh'), path.join('/home/u/.dsh', 'dsh-session-sync', 'repo'))
   assert.equal(resolveRepoDir('/custom/repo', '/home/u/.dsh'), path.resolve('/custom/repo'))
   assert.throws(() => resolveRepoDir('', ''), /repoDir is empty/)
+})
+
+test('desktop hosts without DSH_HOME fall back to ~/.dsh (session-sync load regression)', () => {
+  assert.equal(resolveDshHome({}, '/home/u'), path.join('/home/u', '.dsh'))
+  assert.equal(resolveDshHome({ DSH_HOME: '' }, '/home/u'), path.join('/home/u', '.dsh'))
+  assert.equal(resolveDshHome({ DSH_HOME: '/custom/dsh' }, '/home/u'), '/custom/dsh')
+  const previous = process.env.DSH_HOME
+  delete process.env.DSH_HOME
+  try {
+    const config = resolveConfig({})
+    assert.equal(config.sessionRoot, '')
+    assert.equal(resolveSessionRoot(config.sessionRoot), path.join(os.homedir(), '.dsh', 'sessions'))
+    assert.equal(resolveRepoDir(config.repoDir), path.join(os.homedir(), '.dsh', 'dsh-session-sync', 'repo'))
+  } finally {
+    if (previous === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = previous
+  }
 })
 
 test('nesting safety rejects mirror recursion in both directions', () => {

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.2] - 2026-12-20
+
+### Fixed
+
+- **Desktop start without `DSH_HOME`**: fall back to the official per-user home (`~/.dsh`) when the parent desktop process does not export `DSH_HOME`. Previously `resolveConfig` threw during plugin activation before the configured workspace filter could apply; enabling the plugin could then interrupt desktop startup.
+
 ## [0.4.1] - 2026-12-20
 
 ### Fixed
