@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1] - 2026-12-20
+
+### Fixed
+
+- Raise the default `commandTimeoutMs` from 120000 (2 minutes) to 600000 (10 minutes); slow GitHub links and large first pulls can still raise it up to 3600000. A 10.6 MB fetch that previously hit the 2-minute limit completed and merged successfully through the same Git path.
+- Declare the workspace-scope, live-session guard and derived-title/group repair fields in the `sync_status`, `sync_pull` and `sync_push` output schemas, preventing strict DSH tool-result validation from rejecting successful results.
+- Correct the default timeout and localized README version references.
+
 ## [0.4.0] - 2026-12-16
 
 First release of the GUI fork maintained by Nemoin2784, based on PerryLink/dsh-session-sync 0.3.19.

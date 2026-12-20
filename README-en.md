@@ -7,7 +7,7 @@
 
 # dsh-session-sync
 
-Current version `0.4.0` ([Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro), the Settings GUI fork based on PerryLink's `dsh-session-sync` 0.3.19).
+Current version `0.4.1` ([Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro), the Settings GUI fork based on PerryLink's `dsh-session-sync` 0.3.19).
 
 **Mirror your session store into a git repository you control — sync across devices, keep both sides on conflict, never lose a turn.**
 
@@ -57,8 +57,8 @@ Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
    ```sh
    # git channel (latest main; equivalent to git+https://github.com/Nemoin2784/dsh-session-sync-pro.git)
    dsh plugin --profile web add github:Nemoin2784/dsh-session-sync-pro
-   # tarball channel: download dsh-session-sync-0.4.0.tgz from this repository's GitHub Release
-   dsh plugin --profile web add ./dsh-session-sync-0.4.0.tgz
+   # tarball channel: download dsh-session-sync-0.4.1.tgz from this repository's GitHub Release
+   dsh plugin --profile web add ./dsh-session-sync-0.4.1.tgz
    ```
 
    No build step — `index.mjs`, `client.js`, and `lib/` are the shipped artifacts.
@@ -213,7 +213,7 @@ Most-used keys:
 | `forkRetentionDays` | `0` | Fork retention window in days: `0` (default) keeps every fork; `N` prunes committed forks older than `N` days on each push (`30` is the monthly policy). Uncommitted forks are never touched; the bytes stay in the mirror history |
 | `confirmVia` | `auto` | Confirmation channel: `auto` (userQuestions first, then approval), `userQuestions`, `approval` |
 | `graceMs` | `10000` | Grace period for git kills (ms) |
-| `commandTimeoutMs` | `120000` | Per-command timeout (ms) |
+| `commandTimeoutMs` | `600000` | Per-command timeout (ms); raise up to `3600000` for slow links or a large first fetch |
 | `maxOutputBytes` | `262144` | Per-stream collected-output cap (bytes) |
 | `commitName` | `dsh-session-sync` | Commit author name |
 | `commitEmail` | `dsh-session-sync@localhost` | Commit author email |

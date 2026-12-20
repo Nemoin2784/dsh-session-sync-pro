@@ -7,7 +7,7 @@
 
 # dsh-session-sync
 
-当前版本 `0.4.0`（[Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro) 图形界面分支，基于 PerryLink 的 `dsh-session-sync` 0.3.19）。
+当前版本 `0.4.1`（[Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro) 图形界面分支，基于 PerryLink 的 `dsh-session-sync` 0.3.19）。
 
 **把会话存储镜像成你自己控制的 git 仓库——跨设备同步，冲突两边都留，绝不丢一轮。**
 
@@ -67,8 +67,8 @@
    ```sh
    # git 通道（最新 main；等价于 git+https://github.com/Nemoin2784/dsh-session-sync-pro.git）
    dsh plugin --profile web add github:Nemoin2784/dsh-session-sync-pro
-   # tarball 通道：下载本仓库 GitHub Release 的 dsh-session-sync-0.4.0.tgz
-   dsh plugin --profile web add ./dsh-session-sync-0.4.0.tgz
+   # tarball 通道：下载本仓库 GitHub Release 的 dsh-session-sync-0.4.1.tgz
+   dsh plugin --profile web add ./dsh-session-sync-0.4.1.tgz
    ```
 
    无构建步骤——`index.mjs`、`client.js` 与 `lib/` 即发布产物。
@@ -219,7 +219,7 @@ sync: cancelled: approval requires an open turn; /sync commands run between turn
 | `forkRetentionDays` | `0` | fork 保留窗口（天）：`0`（默认）保留全部 fork；`N` 表示每次推送前清理超过 `N` 天的已提交 fork（`30` 即按月策略）。未提交的 fork 永不触碰；删除的字节仍留在镜像历史里 |
 | `confirmVia` | `auto` | 确认通道：`auto`（优先 userQuestions，其次 approval）、`userQuestions`、`approval` |
 | `graceMs` | `10000` | git 终止宽限（毫秒） |
-| `commandTimeoutMs` | `120000` | 单条命令超时（毫秒） |
+| `commandTimeoutMs` | `600000` | 单条命令超时（毫秒）；慢速网络或大仓库首次拉取可调高至 `3600000` |
 | `maxOutputBytes` | `262144` | 单流收集输出上限（字节） |
 | `commitName` | `dsh-session-sync` | 提交者名 |
 | `commitEmail` | `dsh-session-sync@localhost` | 提交者邮箱 |

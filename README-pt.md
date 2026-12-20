@@ -7,7 +7,7 @@
 
 # dsh-session-sync
 
-Versão atual `0.3.19`.
+Versão atual `0.4.1`.
 
 **Transforme seu armazenamento de sessões em um repositório git que você controla — sincronize entre dispositivos, mantenha os dois lados em qualquer conflito e nunca perca um turno.**
 
@@ -203,7 +203,7 @@ Chaves mais usadas:
 | `forkRetentionDays` | `0` | Janela de retenção de forks em dias: `0` (padrão) mantém todos; `N` remove a cada push os forks já confirmados com mais de `N` dias (`30` é a política mensal). Forks não confirmados nunca são tocados; os bytes permanecem no histórico do espelho |
 | `confirmVia` | `auto` | Canal de confirmação: `auto` (userQuestions primeiro, depois approval), `userQuestions`, `approval` |
 | `graceMs` | `10000` | Período de carência para matar o git (ms) |
-| `commandTimeoutMs` | `120000` | Timeout por comando (ms) |
+| `commandTimeoutMs` | `600000` | Timeout por comando (ms); aumente até `3600000` em redes lentas ou para um primeiro download grande |
 | `maxOutputBytes` | `262144` | Teto de saída coletada por fluxo (bytes) |
 | `commitName` | `dsh-session-sync` | Nome do autor do commit |
 | `commitEmail` | `dsh-session-sync@localhost` | E-mail do autor do commit |

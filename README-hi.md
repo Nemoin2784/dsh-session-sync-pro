@@ -7,7 +7,7 @@
 
 # dsh-session-sync
 
-वर्तमान संस्करण `0.3.19`।
+वर्तमान संस्करण `0.4.1`।
 
 **अपने सत्र संग्रह को उस git रिपॉज़िटरी में बदलें जिसे आप नियंत्रित करते हैं — डिवाइसों के बीच सिंक करें, टकराव पर दोनों पक्ष रखें, और एक भी टर्न न खोएँ।**
 
@@ -203,7 +203,7 @@ sync: cancelled: approval requires an open turn; /sync commands run between turn
 | `forkRetentionDays` | `0` | fork रिटेंशन विंडो (दिनों में): `0` (डिफ़ॉल्ट) सभी fork रखता है; `N` का अर्थ है प्रत्येक push से पहले `N` दिन से पुराने कमिट किए गए fork साफ़ करना (`30` = मासिक नीति)। बिना कमिट किए fork कभी नहीं छुए जाते; बाइट्स मिरर इतिहास में रहते हैं |
 | `confirmVia` | `auto` | पुष्टि चैनल: `auto` (पहले userQuestions, फिर approval), `userQuestions`, `approval` |
 | `graceMs` | `10000` | git को समाप्त करने की छूट अवधि (ms) |
-| `commandTimeoutMs` | `120000` | प्रति-कमांड timeout (ms) |
+| `commandTimeoutMs` | `600000` | प्रति-कमांड timeout (ms); धीमे नेटवर्क या बड़े पहले fetch के लिए इसे `3600000` तक बढ़ाएँ |
 | `maxOutputBytes` | `262144` | प्रति-स्ट्रीम एकत्र आउटपुट की सीमा (बाइट) |
 | `commitName` | `dsh-session-sync` | commit लेखक का नाम |
 | `commitEmail` | `dsh-session-sync@localhost` | commit लेखक का ईमेल |
