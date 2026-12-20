@@ -7,18 +7,18 @@
 
 # dsh-session-sync
 
-वर्तमान संस्करण `0.4.2`।
+वर्तमान संस्करण `0.4.3`।
 
 **अपने सत्र संग्रह को उस git रिपॉज़िटरी में बदलें जिसे आप नियंत्रित करते हैं — डिवाइसों के बीच सिंक करें, टकराव पर दोनों पक्ष रखें, और एक भी टर्न न खोएँ।**
 
 DeepSeek Harness के लिए शुद्ध host-side सिंक प्लगइन: सत्र फ़ाइलें अपारदर्शी बाइट्स के रूप में कॉपी होती हैं, विचलन append-only तीन-तरफ़ा merge से सुलझता है, और रिमोट आपका अपना होता है (डिफ़ॉल्ट रूप से plaintext git, वैकल्पिक age एन्क्रिप्शन) — कोई क्लाउड सेवा नहीं, कोई तृतीय-पक्ष संग्रहण नहीं।
 
-अंतिम सत्यापन: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+अंतिम सत्यापन: DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-20).
 
 [इंस्टॉल](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.0%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#संगतता)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.3.0-rc.1%20%3C0.5.0-0-4B67B4?style=flat-square&labelColor=2B3245)](#संगतता)
 [![npm](https://img.shields.io/npm/v/dsh-session-sync?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-session-sync)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-session-sync/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-session-sync/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24.9-339933?style=flat-square&labelColor=2B3245)](#संगतता)
@@ -31,7 +31,7 @@ DeepSeek Harness के लिए शुद्ध host-side सिंक प्�
 [![Gitee](https://img.shields.io/badge/Gitee-mirror-C71D23?style=flat-square&labelColor=2B3245&logo=gitee)](https://gitee.com/perrylink/dsh-session-sync)
 
 ```sh
-dsh plugin --profile <name> add dsh-session-sync
+dsh plugin --profile <name> add github:Nemoin2784/dsh-session-sync-pro
 ```
 
 </div>
@@ -65,12 +65,10 @@ dsh plugin --profile <name> add dsh-session-sync
 1. **इंस्टॉल करें** (एक चैनल चुनें):
 
    ```sh
-   # git चैनल (नवीनतम main; git+https://github.com/PerryLink/dsh-session-sync.git के बराबर)
-   dsh plugin --profile web add github:PerryLink/dsh-session-sync
-   # npm चैनल (प्रकाशित रिलीज़)
-   dsh plugin --profile web add dsh-session-sync
-   # tarball चैनल: इस रेपो में pnpm pack करके
-   dsh plugin --profile web add ./dsh-session-sync-<version>.tgz
+   # इस फ़ोर्क का git चैनल (main; उत्पादन में tag या सत्यापित tarball इस्तेमाल करें; git+https://github.com/Nemoin2784/dsh-session-sync-pro.git)
+   dsh plugin --profile web add github:Nemoin2784/dsh-session-sync-pro
+   # tarball चैनल: Nemoin2784/dsh-session-sync-pro का सत्यापित Release डाउनलोड करें
+   dsh plugin --profile web add ./dsh-session-sync-0.4.3.tgz
    ```
 
    कोई build चरण नहीं: `index.mjs` और `lib/` ही भेजे गए आर्टिफ़ैक्ट हैं।
@@ -337,7 +335,7 @@ cwdMap:
 
 | सतह | स्थिति |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12 को सत्यापित)। `engines.dsh` = `>=0.2.0-0 <0.4.0-0 \|\| >=0.2.3-0 <0.3.0-0`; npm dev/test पिन `0.3.0-rc.1`, peer रेंज `package.json` में। टकराव fork सूचना प्लगइन का अपना producer-owned संदेश source kind रखती है — harness ने साझा `plugin` kind रिटायर कर दिया और पढ़ते समय उसे अस्वीकार करता है। |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-20 को सत्यापित)। `engines.dsh` = `>=0.3.0-rc.1 <0.5.0-0`; npm dev/test पिन `0.3.0-rc.1`, peer रेंज `package.json` में। टकराव fork सूचना प्लगइन का अपना producer-owned संदेश source kind रखती है — harness ने साझा `plugin` kind रिटायर कर दिया और पढ़ते समय उसे अस्वीकार करता है। |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | प्लेटफ़ॉर्म | जहाँ भी `git` और DSH चलते हैं (git-आधारित मिरर; कोई प्लेटफ़ॉर्म-विशिष्ट कोड नहीं) |
 | मॉडल | केवल-पाठ मॉडल पूरी तरह समर्थित; किसी दृष्टि या अतिरिक्त मॉडल क्षमता की आवश्यकता नहीं |

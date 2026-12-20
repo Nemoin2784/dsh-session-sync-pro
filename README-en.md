@@ -7,18 +7,18 @@
 
 # dsh-session-sync
 
-Current version `0.4.2` ([Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro), the Settings GUI fork based on PerryLink's `dsh-session-sync` 0.3.19).
+Current version `0.4.3` ([Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro), the Settings GUI fork based on PerryLink's `dsh-session-sync` 0.3.19).
 
 **Mirror your session store into a git repository you control — sync across devices, keep both sides on conflict, never lose a turn.**
 
 A pure host-side sync plugin for DeepSeek Harness: session files are copied as opaque bytes, divergence is resolved by an append-only three-way merge, and the remote is yours (plaintext git by default, optional age encryption) — no cloud service, no third-party storage.
 
-Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Last verified on DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-20).
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.0%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibility)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.3.0-rc.1%20%3C0.5.0-0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibility)
 [![npm](https://img.shields.io/npm/v/dsh-session-sync?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-session-sync)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-session-sync/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-session-sync/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24.9-339933?style=flat-square&labelColor=2B3245)](#compatibility)
@@ -50,6 +50,15 @@ Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
   </picture>
 </p>
 
+## Stable use and upgrade strategy for this fork
+
+This fork is released independently from [Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro). The npm package with the same name, `dsh-session-sync`, tracks upstream; install a **GitHub tag** or a verified **Release tarball** from this repository so an upstream npm update cannot overwrite the local build.
+
+- **Explicit compatibility window**: `engines.dsh` and every DSH peer dependency are `>=0.3.0-rc.1 <0.5.0-0`. The workbench requires DSH 0.3's route-admission API. It was exercised on `0.3.0-rc.4` in an isolated `DSH_HOME` for status, unauthenticated rejection, push, pull, and deliverable restoration. DSH 0.4 prereleases and stable releases are allowed by the range, but each DSH upgrade should first run `corepack pnpm run check` and an isolated-profile smoke test before changing your daily profile.
+- **The GUI is an optional layer**: `/sync` commands, `sync_*` tools and automatic sync are provided by the independent git engine. The workbench mounts only when `webServer`, `configEditor` and `workspaceRegistry` are available. If the workbench is unavailable after a host change, core sync and the command/tool surfaces remain usable without rolling back DSH.
+- **Secure by default**: the workbench route explicitly sets `auth: 'required'` and rechecks the request through `connection.admit`; unauthenticated requests receive 401/403/503 without sync data. Do not make this route anonymous.
+- **Keep a rollback path**: after quitting DSH, back up `$DSH_HOME/profiles/<name>` (at least `cordis.patch.yml` and `pnpm-lock.yaml`). After an upgrade inspect `/sync status` and the Settings four-step progress. If a host API changed, pin the last known-good DSH and plugin tag, then adapt this fork.
+
 ## Three-step setup
 
 1. **Install** (pick one channel):
@@ -57,8 +66,8 @@ Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
    ```sh
    # git channel (latest main; equivalent to git+https://github.com/Nemoin2784/dsh-session-sync-pro.git)
    dsh plugin --profile web add github:Nemoin2784/dsh-session-sync-pro
-   # tarball channel: download dsh-session-sync-0.4.2.tgz from this repository's GitHub Release
-   dsh plugin --profile web add ./dsh-session-sync-0.4.2.tgz
+   # tarball channel: download dsh-session-sync-0.4.3.tgz from this repository's GitHub Release
+   dsh plugin --profile web add ./dsh-session-sync-0.4.3.tgz
    ```
 
    No build step — `index.mjs`, `client.js`, and `lib/` are the shipped artifacts.
@@ -347,7 +356,7 @@ Sync **up** is always complete: every session, archived or not, is mirrored and 
 
 | Surface | Status |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (verified 2026-12-12). `engines.dsh` = `>=0.2.0-0 <0.4.0-0 \|\| >=0.2.3-0 <0.3.0-0`; npm dev/test pins `0.3.0-rc.1`, peer ranges are listed in `package.json`. The conflict fork notice carries the plugin's own producer-owned message source kind — the harness retired the shared `plugin` kind and refuses it on read-back. |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4` (verified 2026-12-20). `engines.dsh` = `>=0.3.0-rc.1 <0.5.0-0`; npm dev/test pins `0.3.0-rc.1`, peer ranges are listed in `package.json`. The conflict fork notice carries the plugin's own producer-owned message source kind — the harness retired the shared `plugin` kind and refuses it on read-back. |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | Platforms | Anywhere `git` and DSH run (git-based mirror; no platform-specific code) |
 | Model | Text-only models fully supported; no vision or extra model capability required |

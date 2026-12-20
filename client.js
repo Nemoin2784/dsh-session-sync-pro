@@ -355,7 +355,6 @@ window.__ModuleLoader__.load({
       const [probe, setProbe] = useState(null)
       const [refreshing, setRefreshing] = useState(false)
       const [starting, setStarting] = useState('')
-      const [selected, setSelected] = useState(0)
       const draftRef = useRef(null)
       const dirtyRef = useRef(false)
       const stateRef = useRef(null)
@@ -733,10 +732,8 @@ window.__ModuleLoader__.load({
               h('p', { className: 'sswb-card-sub' }, config.enabled ? '配置写入当前 DSH profile，并热更新到原同步插件。' : '插件当前未启用；启用后才能使用同步操作。'))),
           !dirty && !state.setupComplete ? h('p', { className: 'sswb-help' }, '当前草稿与已保存配置一致。完成引导前，请先成功检测一次连接。') : null,
           h('div', { className: 'sswb-actions' },
-            (!state.setupComplete || state.setupComplete)
-              ? h('button', { type: 'button', className: 'sswb-btn', disabled: state.setupComplete ? !canSaveFinal : !canSaveProgress, onClick: () => persist('save') },
-                  saving === 'save' ? icon('refresh', 14) : null, saving === 'save' ? '正在保存…' : state.setupComplete ? '保存修改' : '保存配置进度')
-              : null,
+            h('button', { type: 'button', className: 'sswb-btn', disabled: state.setupComplete ? !canSaveFinal : !canSaveProgress, onClick: () => persist('save') },
+              saving === 'save' ? icon('refresh', 14) : null, saving === 'save' ? '正在保存…' : state.setupComplete ? '保存修改' : '保存配置进度'),
             !state.setupComplete
               ? h('button', { type: 'button', className: 'sswb-btn primary', disabled: !canComplete, onClick: () => persist('complete') },
                   saving === 'complete' ? icon('refresh', 14) : icon('check', 14), saving === 'complete' ? '正在完成…' : '完成配置')

@@ -7,18 +7,18 @@
 
 # dsh-session-sync
 
-当前版本 `0.4.2`（[Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro) 图形界面分支，基于 PerryLink 的 `dsh-session-sync` 0.3.19）。
+当前版本 `0.4.3`（[Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro) 图形界面分支，基于 PerryLink 的 `dsh-session-sync` 0.3.19）。
 
 **把会话存储镜像成你自己控制的 git 仓库——跨设备同步，冲突两边都留，绝不丢一轮。**
 
 面向 DeepSeek Harness 的纯主机端同步插件：会话文件按不透明字节复制，append-only 三方合并，远端由你选（默认明文 git，可选 age 加密），无云服务、无第三方存储。
 
-最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.1`（2026-12-12）。
+最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.4`（2026-12-20）。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.0%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#兼容性)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.3.0-rc.1%20%3C0.5.0-0-4B67B4?style=flat-square&labelColor=2B3245)](#兼容性)
 [![npm](https://img.shields.io/npm/v/dsh-session-sync?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-session-sync)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-session-sync/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-session-sync/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24.9-339933?style=flat-square&labelColor=2B3245)](#兼容性)
@@ -60,6 +60,15 @@
   </picture>
 </p>
 
+## 本分支的稳定使用与升级策略
+
+本分支独立维护，更新来源是 [Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro)。npm 上的同名包 `dsh-session-sync` 指向上游；要留在本分支，请安装本仓库的 **GitHub tag** 或校验过的 **Release tarball**，不要让同名 npm 包覆盖本地安装。
+
+- **兼容窗口显式声明**：`engines.dsh` 与全部 DSH peer 依赖为 `>=0.3.0-rc.1 <0.5.0-0`。需要 DSH 0.3 的路由准入 API；已在 `0.3.0-rc.4` 用隔离 `DSH_HOME` 实测工作台状态、认证拦截、Open/Deliverable 推送与拉取恢复。0.4 的预发布/稳定版允许安装，但每次 DSH 升级仍应先运行 `corepack pnpm run check`，再用隔离 profile 冒烟测试，确认后再升级日常 profile。
+- **图形界面是可选层**：`/sync` 命令、`sync_*` 工具与自动同步由独立的 git 引擎提供；工作台只在宿主提供 `webServer`、`configEditor`、`workspaceRegistry` 时挂载。工作台不可用或界面 API 变更时，核心同步与手工命令仍可用，不需要为恢复同步而回滚 DSH。
+- **安全默认值**：工作台路由显式声明 `auth: 'required'`，并使用 `connection.admit` 对所有请求重新校验 owner 会话；未登录请求返回 401/403/503，且不返回同步数据。不要把该路由改成匿名访问。
+- **升级前留退路**：退出 DSH 后备份整个 `$DSH_HOME/profiles/<name>`（或至少 `cordis.patch.yml` 与 `pnpm-lock.yaml`），升级后先看 `/sync status` 与设置页 4 步进度；若新 DSH 改变了宿主 API，固定回上一个已知可用的 DSH 与插件 tag，再在本分支适配。
+
 ## 三步上手
 
 1. **安装**（三选一）：
@@ -67,8 +76,8 @@
    ```sh
    # git 通道（最新 main；等价于 git+https://github.com/Nemoin2784/dsh-session-sync-pro.git）
    dsh plugin --profile web add github:Nemoin2784/dsh-session-sync-pro
-   # tarball 通道：下载本仓库 GitHub Release 的 dsh-session-sync-0.4.2.tgz
-   dsh plugin --profile web add ./dsh-session-sync-0.4.2.tgz
+   # tarball 通道：下载本仓库 GitHub Release 的 dsh-session-sync-0.4.3.tgz
+   dsh plugin --profile web add ./dsh-session-sync-0.4.3.tgz
    ```
 
    无构建步骤——`index.mjs`、`client.js` 与 `lib/` 即发布产物。
@@ -353,7 +362,7 @@ cwdMap:
 
 | 项目 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1`（2026-12-12 已核验）。`engines.dsh` = `>=0.2.0-0 <0.4.0-0 \|\| >=0.2.3-0 <0.3.0-0`；npm dev/test 钉号 `0.3.0-rc.1`，peer 范围见 `package.json`。冲突 fork 通知携带插件自有的 producer-owned 消息 source kind——宿主已退役共享的 `plugin` kind，读回时一律拒收。 |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4`（2026-12-20 已核验）。`engines.dsh` = `>=0.3.0-rc.1 <0.5.0-0`；npm dev/test 钉号 `0.3.0-rc.1`，peer 范围见 `package.json`。冲突 fork 通知携带插件自有的 producer-owned 消息 source kind——宿主已退役共享的 `plugin` kind，读回时一律拒收。 |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | 平台 | 任何能运行 `git` 和 DSH 的环境（基于 git 镜像；无平台特定代码） |
 | 模型 | 纯文本模型即可完整支持；无需视觉或额外模型能力 |

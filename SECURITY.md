@@ -6,7 +6,7 @@ Please **do not** open a public issue for security vulnerabilities.
 
 Report privately through GitHub's private vulnerability reporting:
 
-**https://github.com/PerryLink/dsh-session-sync/security/advisories/new**
+**https://github.com/Nemoin2784/dsh-session-sync-pro/security/advisories/new**
 
 That flow keeps the report confidential while we triage, and it is the channel we watch first.
 
@@ -35,5 +35,7 @@ This plugin mirrors the DSH session store into a local git worktree and syncs it
 - **Path containment.** Session files are copied as opaque bytes with symlinks refused and every joined path containment-checked (`PATH_UNSAFE` fails loud).
 - **No credential storage.** The plugin stores no credentials itself; git credentials live in the user's normal git credential helper. The reserved end-to-end-encryption backend is unimplemented and keys never enter the sync repository.
 - **Git hardening.** Git runs with `GIT_TERMINAL_PROMPT=0` and `GIT_OPTIONAL_LOCKS=0`, deadline- and signal-bounded, with a per-stream output cap.
+- **Authenticated workbench.** The optional Settings GUI route declares `auth: 'required'` and independently calls the host `connection.admit(request)`; without a verified owner session or admission service it fails closed and returns no sync data. It uses only whitelisted config patches and never echoes remote credentials or session bodies.
+- **Opt-in deliverable boundaries.** Project-file sync is off unless `syncDeliverables` is enabled. It refuses symlinks, VCS/dependency/cache directories, credential/key files, and workspaces overlapping the DSH home, session store, sync repository, user home or filesystem root. Pull never deletes local project files; conflicts keep both versions.
 
 The security of the synced session data depends on the remote you configure: a private repository is the baseline, and the future encrypted backend is the path to encrypting session bytes before they leave the device. Vulnerabilities in the harness itself should be reported to the official harness maintainers instead.

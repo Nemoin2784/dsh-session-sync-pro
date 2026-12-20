@@ -25,7 +25,7 @@ for (const file of FILES) {
     ['topic dsh', /`dsh`/.test(text)],
     ['topic dsh-plugin', /`dsh-plugin`/.test(text)],
     ['install cmd', text.includes('dsh plugin --profile')],
-    ['install gh url', text.includes('git+https://github.com/PerryLink/dsh-session-sync.git')],
+    ['install gh url', text.includes('git+https://github.com/Nemoin2784/dsh-session-sync-pro.git')],
     ['license link', text.includes('[LICENSE](LICENSE)')],
     ['command token', /`\/sync`/.test(text)],
     ['status tool token', /`sync_status`/.test(text)],

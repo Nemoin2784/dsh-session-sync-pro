@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.3] - 2026-12-21
+
+### Security
+
+- **Workbench route admission**: the Settings GUI route now explicitly declares `auth: 'required'` and independently checks `connection.admit` for every request. When no authenticated desktop connection is available the handler fails closed with HTTP 401/403/503 instead of serving sync data; unit and isolated DSH integration tests cover the guard.
+
+### Added
+
+- **Project deliverable sync**: enabled through `syncDeliverables`, the git mirror also tracks scoped non-session deliverable files for selected workspaces, with project-boundary checks, keep-both conflict copies and restore on a peer pull. The Settings GUI exposes the switch and shows push/pull progress.
+- **Upgrade guidance**: five READMEs now state the fork's explicit compatibility window and installation channels, with stable-use, security and rollback guidance in Chinese and English.
+
+### Changed
+
+- DSH compatibility is declared as `>=0.3.0-rc.1 <0.5.0-0` in `engines.dsh` and all `@deepseek-ai/dsh-*` peer dependencies. The range covers verified DSH 0.3 preview/stable hosts and pre-authorizes DSH 0.4 candidates for testing; run the project checks and an isolated-profile smoke test after each host upgrade.
+
 ## [0.4.2] - 2026-12-20
 
 ### Fixed

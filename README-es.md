@@ -7,18 +7,18 @@
 
 # dsh-session-sync
 
-Versión actual `0.4.2`.
+Versión actual `0.4.3`.
 
 **Convierte tu almacén de sesiones en un repositorio git que tú controlas: sincroniza entre dispositivos, conserva ambos lados ante cualquier conflicto y no pierdas nunca un turno.**
 
 Un plugin de sincronización puramente host-side para DeepSeek Harness: los archivos de sesión se copian como bytes opacos, la divergencia se resuelve con un merge de tres vías append-only y el remoto es tuyo (git en texto plano por defecto, cifrado age opcional) — sin servicio en la nube, sin almacenamiento de terceros.
 
-Última verificación: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Última verificación: DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-20).
 
 [Instalar](#instalación-en-tres-pasos) · [Configuración](#configuración) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.0%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidad)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.3.0-rc.1%20%3C0.5.0-0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidad)
 [![npm](https://img.shields.io/npm/v/dsh-session-sync?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-session-sync)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-session-sync/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-session-sync/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24.9-339933?style=flat-square&labelColor=2B3245)](#compatibilidad)
@@ -31,7 +31,7 @@ Un plugin de sincronización puramente host-side para DeepSeek Harness: los arch
 [![Gitee](https://img.shields.io/badge/Gitee-mirror-C71D23?style=flat-square&labelColor=2B3245&logo=gitee)](https://gitee.com/perrylink/dsh-session-sync)
 
 ```sh
-dsh plugin --profile <name> add dsh-session-sync
+dsh plugin --profile <name> add github:Nemoin2784/dsh-session-sync-pro
 ```
 
 </div>
@@ -65,12 +65,10 @@ dsh plugin --profile <name> add dsh-session-sync
 1. **Instala** (elige un canal):
 
    ```sh
-   # canal git (último main; equivalente a git+https://github.com/PerryLink/dsh-session-sync.git)
-   dsh plugin --profile web add github:PerryLink/dsh-session-sync
-   # canal npm (versiones publicadas)
-   dsh plugin --profile web add dsh-session-sync
-   # canal tarball: pnpm pack en este repo y luego
-   dsh plugin --profile web add ./dsh-session-sync-<version>.tgz
+   # canal git de este fork (main; fija un tag o usa el tarball verificado para producción; git+https://github.com/Nemoin2784/dsh-session-sync-pro.git)
+   dsh plugin --profile web add github:Nemoin2784/dsh-session-sync-pro
+   # canal tarball: descarga el Release verificado de Nemoin2784/dsh-session-sync-pro
+   dsh plugin --profile web add ./dsh-session-sync-0.4.3.tgz
    ```
 
    Sin paso de build: `index.mjs` y `lib/` son los artefactos enviados.
@@ -337,7 +335,7 @@ La sincronización **hacia arriba** siempre es completa: cada sesión, archivada
 
 | Superficie | Estado |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (verificado el 2026-12-12). `engines.dsh` = `>=0.2.0-0 <0.4.0-0 \|\| >=0.2.3-0 <0.3.0-0`; pines npm dev/test `0.3.0-rc.1`, rangos peer en `package.json`. El aviso de fork por conflicto lleva el source kind propio del plugin (producer-owned) — el harness retiró el kind compartido `plugin` y lo rechaza al releer. |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4` (verificado el 2026-12-20). `engines.dsh` = `>=0.3.0-rc.1 <0.5.0-0`; pines npm dev/test `0.3.0-rc.1`, rangos peer en `package.json`. El aviso de fork por conflicto lleva el source kind propio del plugin (producer-owned) — el harness retiró el kind compartido `plugin` y lo rechaza al releer. |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | Plataformas | Dondequiera que corran `git` y DSH (espejo basado en git; sin código específico de plataforma) |
 | Modelo | Modelos solo de texto totalmente soportados; no se requiere visión ni capacidad extra de modelo |

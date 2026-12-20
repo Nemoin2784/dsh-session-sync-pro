@@ -53,12 +53,25 @@ function makeHarness(engineOverrides = {}, probeRemoteImpl) {
     getMeta: async () => meta,
     probeRemote: probeRemoteImpl ?? (async (remote, branch) => ({ ok: true, latencyMs: 12, branchExists: branch === 'main' })),
   })
-  assert.equal(route.kind, 'exact'); assert.equal(route.path, WORKBENCH_ROUTE)
-  return { handler: route.handler, saved, dispose: () => dispose() }
+  assert.equal(route.kind, 'exact'); assert.equal(route.path, WORKBENCH_ROUTE); assert.equal(route.auth, 'required')
+  const handler = (request, response) => route.handler(request, response, { principal: { kind: 'owner' } })
+  return { handler, rawHandler: route.handler, saved, dispose: () => dispose() }
 }
 
+test('workbench HTTP API fails closed when no authenticated owner peer is present', async (t) => {
+  const harness = makeHarness()
+  const server = http.createServer(harness.rawHandler)
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise(resolve => { harness.dispose(); server.close(resolve) }))
+  const response = await fetch(`http://127.0.0.1:${server.address().port}${WORKBENCH_ROUTE}`)
+  assert.equal(response.status, 503)
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  const body = await response.json()
+  assert.equal(body.ok, false)
+  assert.match(body.error, /已登录/)
+})
+
 test('workbench HTTP API: status, validation, masked remote, probe+complete, jobs and summaries', async (t) => {
-  let pushGate
   let finishPush
   let pushCalls = 0
   const harness = makeHarness({

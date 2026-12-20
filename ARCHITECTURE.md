@@ -37,8 +37,9 @@
 | `lib/repair.mjs` | Post-pull top-up of the host's derived caches: session titles (`session_projcache`) and workspace grouping (`workspace.json`). Additive only; never fails a pull |
 | `lib/domain.mjs` | The `session-sync` storage-domain spec (state table, singleton key) |
 | `lib/workspace-scope.mjs` | Per-device workspace policy: normalizes `workspaceSyncMode` / `workspacePaths`, matches exact workspace roots (never prefix matches), and fails closed for unknown paths |
-| `lib/workbench.mjs` | Host route behind the settings GUI: sanitized status, whitelisted config edits through the public config editor, read-only remote probe, completion, and serialized manual sync jobs |
-| `client.js` | Web settings view registered into DSH settings slots: guided progress, connection form, workspace selector, and a manual sync control panel |
+| `lib/workbench.mjs` | Host route behind the settings GUI (`auth: 'required'` plus independent `connection.admit`): sanitized status, whitelisted config edits through the public config editor, read-only remote probe, completion, and serialized manual sync jobs |
+| `lib/deliverables.mjs` | Opt-in whole-workspace file sync (`syncDeliverables`): content-addressed mirror, exclusions, boundary checks, keep-both conflict copies, and non-destructive restore |
+| `client.js` | Web settings view registered into DSH settings slots: guided progress, connection form, workspace selector, deliverable toggle, and a manual sync control panel |
 
 ## Data flow
 
@@ -57,6 +58,10 @@ $DSH_HOME/sessions ──byte mirror──▶ <repoDir>/sessions ──git──
 `workspaceSyncMode: all` keeps the original behavior. In `selected` mode the host passes a `WorkspaceScope` to mirror/restore, so only exact selected workspace roots are uploaded or imported; unselected sessions already on the remote or locally are left in place. The policy is stored per device in the DSH profile, not in the shared repository.
 
 The optional settings GUI is a zero-build `./client` export that registers into DSH's settings page. It talks to the host-only workbench route for status, a sanitized read-only remote probe, whitelisted configuration patches (written through the public config editor), and serialized manual pull/push/status jobs. Completion is persisted only after a successful probe. Remote credentials are masked, and job summaries omit conversation bodies; the original `/sync` commands, `sync_*` tools, and auto modes remain unchanged and continue to use the same saved configuration.
+
+The workbench route is registered with `auth: 'required'`. Its handler also resolves the host `connection` service and calls `connection.admit(request)` for every request; a missing service with no verified owner peer fails closed (503), so mounting the handler does not become an unauthenticated data path. Unit tests cover both admissions, and an isolated real DSH run verifies that a cookie-less request is rejected with HTTP 401 while an authenticated desktop session receives status and can start jobs.
+
+`syncDeliverables` is an explicitly opt-in layer for project files, separate from the opaque session mirror. It copies selected workspace files (skipping VCS/dependency/cache trees, credential files, symlinks and unsafe workspace overlaps) into `deliverables/<project-key>/files/` in the same git repository. Pull restores missing or changed mirror content without deleting local project files; differing local content is kept and the incoming version is written as a fork next to it. The Settings workbench exposes the switch, and push/pull job results report mirrored/restored/diverged/fork counts separately from sessions.
 
 ## Archive status and import filtering
 

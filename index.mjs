@@ -78,7 +78,7 @@ import {
   readProjectionState,
 } from './lib/projection.mjs'
 import { readSessionHeader } from './lib/sessionlog.mjs'
-import { WorkspaceScope, normalizeWorkspacePolicy, normalizeWorkspacePath } from './lib/workspace-scope.mjs'
+import { WorkspaceScope, normalizeWorkspacePolicy } from './lib/workspace-scope.mjs'
 import { attachWorkbench } from './lib/workbench.mjs'
 import { redactText } from './lib/sanitize.mjs'
 
@@ -777,7 +777,7 @@ export function injectForkNotice(child, forkPaths, parentId) {
       source: { kind: 'dsh-session-sync', form: 'notice', summary: 'session-sync conflict fork' },
     })
     child.append('user/message', notice, { surfaceOp: 'append' })
-  } catch (error) {
+  } catch {
     // 通知是锦上添花：append 失败绝不能把一次成功的拉取变成失败。
     return
   }

@@ -178,7 +178,6 @@ test('encryptTree/decryptTree roundtrip preserves every file byte', async (t) =>
   t.after(() => removeTree(root))
   const plain = path.join(root, 'plain')
   const enc = path.join(root, 'enc')
-  const plain2 = path.join(root, 'plain2')
   await fs.mkdir(path.join(plain, 's1'), { recursive: true })
   await fs.writeFile(path.join(plain, 's1', 'log.jsonl'), 'line1\n')
   await fs.writeFile(path.join(plain, 's1', 'blob.bin'), Buffer.from([0x00, 0xff, 0x28]))
