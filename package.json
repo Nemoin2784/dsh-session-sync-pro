@@ -1,7 +1,7 @@
 {
   "name": "dsh-session-sync",
   "description": "Cross-device sync for DeepSeek Harness sessions with a built-in Settings workbench: guided setup, per-workspace bidirectional sync selection, append-only keep-both merge, /sync command, sync_* tools, and configurable auto push/pull",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Nemoin2784/dsh-session-sync-pro.git"
@@ -170,8 +170,8 @@
     "check": "pnpm run lint && pnpm run typecheck && pnpm test && pnpm run check:readmes && pnpm run verify:self-contained && pnpm run check:lockfile && pnpm run typecheck:ci && pnpm run verify:artifacts",
     "typecheck": "tsc -p tsconfig.check.json",
     "typecheck:ci": "tsc -p tsconfig.check.ci.json",
-    "test": "node --test \"test/*.test.mjs\"",
-    "coverage": "node --test --experimental-test-coverage \"test/*.test.mjs\"",
+    "test": "node --test \"test/*.test.mjs\" \"test/*.test.cjs\"",
+    "coverage": "node --test --experimental-test-coverage \"test/*.test.mjs\" \"test/*.test.cjs\"",
     "lint": "oxlint",
     "verify:self-contained": "node scripts/verify-self-contained.mjs",
     "check:lockfile": "node scripts/check-lockfile-drift.mjs",

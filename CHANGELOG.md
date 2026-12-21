@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.5] - 2026-12-21
+
+### Fixed
+
+- **Strict tool output schemas**: `sync_status`, `sync_push`, and `sync_pull` now declare every workspace-file counter returned by both the plain and encrypted engines. This fixes DSH rejecting a successful result with `returned invalid output: ... is not a declared property`, and adds a regression fixture that checks all three schemas against plain and encrypted result fields.
+
 ## [0.4.4] - 2026-12-21
 
 ### Fixed
