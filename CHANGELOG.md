@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.4] - 2026-12-21
+
+### Fixed
+
+- **Plugin metadata locale**: the release includes both exported locale dictionaries and a packaging regression test for the English and Chinese display metadata, preventing the `Plugin metadata ... ENOENT ... locale` diagnostic when the installed package is refreshed.
+
+### Changed
+
+- **Installed plugin display name**: the DSH plugin list now shows `dsh-session-sync-pro` in every language instead of `Session Sync` / `会话同步`. The internal package specifier remains `dsh-session-sync` so existing profile configuration and upgrades keep working.
+
 ## [0.4.3] - 2026-12-21
 
 ### Security

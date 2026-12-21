@@ -7,7 +7,7 @@
 
 # dsh-session-sync
 
-当前版本 `0.4.3`（[Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro) 图形界面分支，基于 PerryLink 的 `dsh-session-sync` 0.3.19）。
+当前版本 `0.4.4`（[Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro) 图形界面分支，基于 PerryLink 的 `dsh-session-sync` 0.3.19）。
 
 **把会话存储镜像成你自己控制的 git 仓库——跨设备同步，冲突两边都留，绝不丢一轮。**
 
@@ -76,8 +76,8 @@
    ```sh
    # git 通道（最新 main；等价于 git+https://github.com/Nemoin2784/dsh-session-sync-pro.git）
    dsh plugin --profile web add github:Nemoin2784/dsh-session-sync-pro
-   # tarball 通道：下载本仓库 GitHub Release 的 dsh-session-sync-0.4.3.tgz
-   dsh plugin --profile web add ./dsh-session-sync-0.4.3.tgz
+   # tarball 通道：下载本仓库 GitHub Release 的 dsh-session-sync-0.4.4.tgz
+   dsh plugin --profile web add ./dsh-session-sync-0.4.4.tgz
    ```
 
    无构建步骤——`index.mjs`、`client.js` 与 `lib/` 即发布产物。

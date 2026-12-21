@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
@@ -43,5 +43,21 @@ test('the patch inserts only the plugin row: the storage stack comes from dsh-ba
     '@deepseek-ai/dsh-storage-domain',
   ]) {
     assert.ok(!names.includes(storage), `patch must not insert ${storage} (dsh-base composes it; a same-id insert fails the boot)`)
+  }
+})
+
+test('every shipped locale identifies the fork and is exported from the package', () => {
+  assert.ok(Array.isArray(pkg.files) && pkg.files.includes('locale/*.json'))
+  assert.equal(pkg.exports?.['./locale/*.json'], './locale/*.json')
+  const localeDir = join(root, 'locale')
+  const files = readdirSync(localeDir).filter((name) => name.endsWith('.json')).sort()
+  assert.deepEqual(files, ['en.json', 'zh.json'])
+  for (const file of files) {
+    const metadata = JSON.parse(readFileSync(join(localeDir, file), 'utf8'))
+    assert.equal(metadata.meta?.title, 'dsh-session-sync-pro', `${file}: plugin list title`)
+    assert.ok(
+      typeof metadata.meta?.description === 'string' && metadata.meta.description.trim().length > 0,
+      `${file}: plugin list description must not be empty`,
+    )
   }
 })

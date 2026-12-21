@@ -7,7 +7,7 @@
 
 # dsh-session-sync
 
-वर्तमान संस्करण `0.4.3`।
+वर्तमान संस्करण `0.4.4`।
 
 **अपने सत्र संग्रह को उस git रिपॉज़िटरी में बदलें जिसे आप नियंत्रित करते हैं — डिवाइसों के बीच सिंक करें, टकराव पर दोनों पक्ष रखें, और एक भी टर्न न खोएँ।**
 
@@ -68,7 +68,7 @@ dsh plugin --profile <name> add github:Nemoin2784/dsh-session-sync-pro
    # इस फ़ोर्क का git चैनल (main; उत्पादन में tag या सत्यापित tarball इस्तेमाल करें; git+https://github.com/Nemoin2784/dsh-session-sync-pro.git)
    dsh plugin --profile web add github:Nemoin2784/dsh-session-sync-pro
    # tarball चैनल: Nemoin2784/dsh-session-sync-pro का सत्यापित Release डाउनलोड करें
-   dsh plugin --profile web add ./dsh-session-sync-0.4.3.tgz
+   dsh plugin --profile web add ./dsh-session-sync-0.4.4.tgz
    ```
 
    कोई build चरण नहीं: `index.mjs` और `lib/` ही भेजे गए आर्टिफ़ैक्ट हैं।

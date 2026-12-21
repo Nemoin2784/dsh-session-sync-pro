@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Session Sync",
+    "title": "dsh-session-sync-pro",
     "description": "Mirror your session store into a git repository you control — sync across devices, keep both sides on conflict, never lose a turn."
   }
 }
