@@ -623,7 +623,7 @@ window.__ModuleLoader__.load({
               h('span', { className: 'sswb-track', 'aria-hidden': 'true' }),
               h('span', null,
                 h('span', { className: 'sswb-switch-title', style: { display: 'block' } }, '启动 DSH 时自动拉取'),
-                h('span', { className: 'sswb-switch-desc', style: { display: 'block' } }, '保留 autoPullOnStart；启动时只导入所选工作区的会话。'))),
+                h('span', { className: 'sswb-switch-desc', style: { display: 'block' } }, '保留 autoPullOnStart；启动时自动拉取云端会话，并补齐本机缺少的工作区。'))),
             h('label', { className: 'sswb-switch' },
               h('input', { type: 'checkbox', checked: draft.autoFiles === true, onChange: (e) => updateDraft({ autoFiles: e.target.checked }) }),
               h('span', { className: 'sswb-track', 'aria-hidden': 'true' }),
@@ -652,7 +652,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'sswb-card-head' },
           h('div', null,
             h('h3', { className: 'sswb-card-title', id: 'sswb-h-scope' }, h('span', { className: 'sswb-step-index' }, '2'), '工作区同步范围'),
-            h('p', { className: 'sswb-card-sub' }, '选择这台电脑上哪些工作区的会话参与上传与导入；策略按设备保存。'))),
+            h('p', { className: 'sswb-card-sub' }, '选择这台电脑上哪些工作区的会话参与上传；拉取时云端全部会话都会恢复，缺少的工作区会自动新建。策略按设备保存。'))),
         h('div', { className: 'sswb-segment', role: 'group', 'aria-label': '工作区同步范围' },
           h('button', { type: 'button', className: 'sswb-seg-btn' + (draft.mode === 'all' ? ' on' : ''), 'aria-pressed': draft.mode === 'all', onClick: () => selectMode('all') },
             h('span', { className: 'sswb-radio', 'aria-hidden': 'true' }),
@@ -688,13 +688,13 @@ window.__ModuleLoader__.load({
             ? h('p', { className: 'sswb-help', style: { padding: '10px 2px' } }, 'DSH 目前没有已注册的工作区。可以先使用「全部工作区」，创建新工作区后会自动纳入。')
             : null),
         draft.mode === 'selected' && draft.paths.length === 0
-          ? h('p', { className: 'sswb-help', style: { color: 'var(--sswb-warn)', marginTop: '8px' } }, '还没有勾选任何工作区。筛选模式下不会上传或导入会话；至少选择一个才能完成配置。')
+          ? h('p', { className: 'sswb-help', style: { color: 'var(--sswb-warn)', marginTop: '8px' } }, '还没有勾选任何工作区。筛选模式不会上传未选工作区的会话；至少选择一个才能完成配置。')
           : null,
         h('div', { className: 'sswb-note' },
           icon('info', 14),
           h('span', null,
-            h('strong', { style: { display: 'block', color: 'inherit', fontWeight: 600 } }, '筛选是双向且保守的'),
-            '未选工作区的会话不上传，也不会在拉取时新导入；远端镜像、本机已有会话都不会被删除。归属不明或跨设备未映射的会话在筛选模式下跳过，不会猜测归属。')))
+            h('strong', { style: { display: 'block', color: 'inherit', fontWeight: 600 } }, '筛选只限制上传范围'),
+            '未选工作区的会话不上传；拉取时会恢复云端全部会话，本机没有对应工作区时自动新建（cwdMap 生效）。远端已有镜像与本机已有会话都不会被删除；归属不明或跨设备未映射的会话跳过，不会猜测归属。')))
       const scopeDescription = draft.mode === 'all'
         ? `全部工作区（${knownWorkspaces.length} 个）`
         : `仅所选工作区（${draft.paths.length} 个）`
@@ -757,7 +757,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'sswb-sync-actions' },
             h('button', { type: 'button', className: 'sswb-btn soft', onClick: () => startJob('push'), disabled: controlsLocked || !!starting, title: dirty ? '请先保存修改' : jobRunning ? '已有同步任务在运行' : '把本地所选工作区的新会话推送到远端' },
               icon(starting === 'push' ? 'refresh' : 'cloudUp', 15), '推送本地会话'),
-            h('button', { type: 'button', className: 'sswb-btn primary', onClick: () => startJob('pull'), disabled: controlsLocked || !!starting, title: dirty ? '请先保存修改' : jobRunning ? '已有同步任务在运行' : '从远端拉取并只导入所选工作区' },
+            h('button', { type: 'button', className: 'sswb-btn primary', onClick: () => startJob('pull'), disabled: controlsLocked || !!starting, title: dirty ? '请先保存修改' : jobRunning ? '已有同步任务在运行' : '从远端拉取并恢复云端全部会话与工作区' },
               icon(starting === 'pull' ? 'refresh' : 'cloudDown', 15), '拉取远端更新'),
             h('button', { type: 'button', className: 'sswb-btn', onClick: () => startJob('status'), disabled: controlsLocked || !!starting, title: dirty ? '请先保存修改' : '生成本地快照并读取仓库状态' },
               icon(starting === 'status' ? 'refresh' : 'activity', 15), '检查仓库状态')),

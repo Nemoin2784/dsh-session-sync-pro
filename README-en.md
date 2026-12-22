@@ -102,7 +102,7 @@ Open **DeepSeek Harness → Settings → Session Sync** in the profile where the
 
 1. **Connection** — review or edit the remote and branch; changes are written to this device's DSH profile and credentials remain masked.
 2. **Connectivity check** — run the read-only remote probe (it never commits or pushes).
-3. **Workspace scope** — keep **All workspaces** (the original default) or choose **Selected workspaces only** and tick workspaces from the live DSH list. Unselected sessions are neither uploaded nor imported, and existing remote or local sessions are not deleted.
+3. **Workspace scope (upload only)** — keep **All workspaces** (the original default) or choose **Selected workspaces only** and tick workspaces from the live DSH list. Unselected sessions are not uploaded; pull still restores every cloud session and creates + attaches any cloud workspace missing on this device (using `cwdMap`), including its deliverable files when enabled. Existing remote or local sessions are never deleted.
 4. **Finish** — save progress and complete the four-step guide. The manual sync panel can then push local sessions, pull remote updates, or check repository status; `/sync`, the `sync_*` tools, and automatic modes keep using the same saved configuration.
 
 The GUI reads only configuration, sync metadata, and sanitized status — never conversation bodies.

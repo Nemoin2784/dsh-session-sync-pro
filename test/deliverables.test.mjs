@@ -63,7 +63,9 @@ test('mirror is opt-in safe: selected workspace only, skips credentials/dependen
   assert.equal(exists(path.join(mirrorRoot, 'node_modules')), false)
   assert.equal(exists(path.join(mirrorRoot, '.git')), false)
   const manifest = JSON.parse(await fs.readFile(path.join(repoA, 'deliverables', key, '.workspace.json'), 'utf8'))
-  assert.deepEqual(manifest, { version: 1, name: 'ProjectA' })
+  // The deliverable manifest records the origin path so another device can
+  // recreate a workspace that only exists in the cloud.
+  assert.deepEqual(manifest, { version: 1, name: 'ProjectA', path: path.normalize(A) })
 
   // An unchanged second mirror is byte-idempotent and writes nothing.
   stats = await mirrorDeliverables(deps)
@@ -135,9 +137,16 @@ test('restore maps cwd, keeps local differences as one stable fork, never overwr
   await restoreDeliverables(deps)
   assert.equal(await fs.readFile(path.join(B, 'fresh.txt'), 'utf8'), 'fresh from A\n')
 
-  // Unlisted workspaces are not touched in selected mode.
+  // Push honours workspaceScope.mode=selected, but pull is deliberately wider:
+  // restore still restores every registered workspace, while directories that
+  // are not registered anywhere stay untouched.
   const unmanaged = path.join(ROOT, 'b', 'Unmanaged')
   await fs.mkdir(unmanaged, { recursive: true })
-  assert.equal((await restoreDeliverables({ ...deps, workspaceScope: { mode: 'selected', paths: [unmanaged], getRegistry: () => ({ list: () => registry }) } })).deliverablesWorkspaces, 0)
+  await fs.writeFile(path.join(repoB, 'deliverables', deliverablesKey(A, []), 'files', 'notes', 'from-cloud.txt'), 'cloud\n')
+  const selective = await restoreDeliverables({ ...deps, workspaceScope: { mode: 'selected', paths: [unmanaged], getRegistry: () => ({ list: () => registry }) } })
+  assert.equal(selective.deliverablesWorkspaces, 1)
+  assert.equal(selective.deliverablesRestored, 1)
+  assert.equal(await fs.readFile(path.join(B, 'notes', 'from-cloud.txt'), 'utf8'), 'cloud\n')
+  assert.equal(exists(path.join(unmanaged, 'from-cloud.txt')), false)
   assert.equal(exists(path.join(unmanaged, 'fresh.txt')), false)
 })

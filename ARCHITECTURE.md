@@ -55,7 +55,7 @@ $DSH_HOME/sessions ──byte mirror──▶ <repoDir>/sessions ──git──
 
 ## Workspace scope and settings workbench
 
-`workspaceSyncMode: all` keeps the original behavior. In `selected` mode the host passes a `WorkspaceScope` to mirror/restore, so only exact selected workspace roots are uploaded or imported; unselected sessions already on the remote or locally are left in place. The policy is stored per device in the DSH profile, not in the shared repository.
+`workspaceSyncMode: all` keeps the original behavior. `selected` mode is an **upload** filter: the host passes a `WorkspaceScope` to `mirrorSessionRoot` / `mirrorDeliverables`, so only exact selected workspace roots are uploaded. Pull ignores the scope: it restores every cloud session (unselected local copies are left in place) and `lib/cloud-workspaces.mjs` creates + attaches any cloud workspace missing from this device's registry (mapped through `cwdMap`; deliverables manifests record the origin `path`). The policy is stored per device in the DSH profile, not in the shared repository.
 
 The optional settings GUI is a zero-build `./client` export that registers into DSH's settings page. It talks to the host-only workbench route for status, a sanitized read-only remote probe, whitelisted configuration patches (written through the public config editor), and serialized manual pull/push/status jobs. Completion is persisted only after a successful probe. Remote credentials are masked, and job summaries omit conversation bodies; the original `/sync` commands, `sync_*` tools, and auto modes remain unchanged and continue to use the same saved configuration.
 

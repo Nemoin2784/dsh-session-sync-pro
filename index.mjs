@@ -167,10 +167,10 @@ export function probeIgnorableAppend(sessionData) {
  * @property {boolean} [registerCommand] 注册 /sync 命令。
  * @property {boolean} [registerTools] tools 服务存在时注册 sync_* 工具。
  * @property {boolean} [repairAfterPull] pull 后补齐宿主派生缓存（标题投影 + workspace 分组），默认 true。
- * @property {'all'|'selected'} [workspaceSyncMode] 工作区同步范围：all（默认）全部；selected 仅上传与导入所选工作区。
+ * @property {'all'|'selected'} [workspaceSyncMode] 上传（push）的工作区范围：all（默认）全部；selected 仅上传所选工作区。拉取（pull）始终恢复云端全部会话并新建缺失工作区。
  * @property {string[]} [workspacePaths] 所选工作区的本机绝对路径（仅 workspaceSyncMode=selected 时生效；至少一项）。
  * @property {boolean} [workbenchSetupComplete] 图形设置页的引导是否已由用户确认完成（仅影响界面进度，不影响同步）。
- * @property {boolean} [syncDeliverables] 是否同步所选工作区的整份普通文件（默认 false；不跟随符号链接，自动排除依赖目录/凭据文件；与全局工作区范围一致，双向不删除本地文件）。
+ * @property {boolean} [syncDeliverables] 是否同步所选工作区的整份普通文件（默认 false；不跟随符号链接，自动排除依赖目录/凭据文件；上传按工作区范围筛选，拉取恢复云端全部工作区文件并新建缺失工作区，不删除本地文件）。
  */
 // Service Definition — Config: the plugin's public configuration contract
 // (Schemastery schema), validated loudly at load by resolveConfig.
@@ -585,6 +585,8 @@ export function makeSyncPullTool(deps) {
           workspaceSkipped: { type: 'integer' },
           workspaceUnknown: { type: 'integer' },
           workspacePruneSkipped: { type: 'integer' },
+          workspacesCreated: { type: 'integer' },
+          sessionsAttached: { type: 'integer' },
           syncDeliverables: { type: 'boolean' },
           deliverablesWorkspaces: { type: 'integer' },
           deliverablesRestored: { type: 'integer' },

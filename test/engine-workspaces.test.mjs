@@ -35,6 +35,21 @@ async function put(root, ws, sid, cwd, body) {
   return file
 }
 async function exists(p) { try { await fs.stat(p); return true } catch { return false } }
+function registryApi(ref) {
+  return {
+    list: () => ref.current,
+    create: async (dir) => {
+      const existing = ref.current.find(item => path.resolve(item.path) === path.resolve(dir))
+      if (existing) return existing
+      const created = {
+        id: `ws-${ref.current.length + 1}`, path: dir, title: path.basename(dir), sessionIds: [],
+        async attachSession(sessionId) { this.sessionIds.push(sessionId) },
+      }
+      ref.current.push(created)
+      return created
+    },
+  }
+}
 function engineFor(deviceId, root, repo, registry, workspaceScope, cwdMap = []) {
   const deps = {
     git: new GitBackend({ repoDir: repo, remote, branch: 'main', commitName: 'test', commitEmail: 'test@local', run: runGit, timeoutMs: 30000 }),
@@ -43,12 +58,12 @@ function engineFor(deviceId, root, repo, registry, workspaceScope, cwdMap = []) 
     readLocalArchiveSet: async () => new Set(), forkRetentionDays: 0,
     reportMeta: () => {}, reportError: (e) => console.error('ENGINE ERROR', e),
     logger: { debug() {}, info() {}, warn() {}, error() {} }, onForks: async () => {},
-    workspaceScope, repairAfterPull: false,
+    workspaceScope, repairAfterPull: false, getRegistry: () => registryApi(registry),
   }
   return new SyncEngine(deps)
 }
 function scopeFor(root, repo, registryRef, mode, paths, cwdMap = []) {
-  return new WorkspaceScope({ mode, paths, sessionRoot: root, repoDir: repo, cwdMap, getRegistry: () => ({ list: () => registryRef.current }) })
+  return new WorkspaceScope({ mode, paths, sessionRoot: root, repoDir: repo, cwdMap, getRegistry: () => registryApi(registryRef) })
 }
 async function remoteMirrorText(rel) {
   const r = runGit(['--git-dir', remote, 'show', `main:sessions/${rel}`], { binary: true })
@@ -77,21 +92,29 @@ test('two devices: selected-workspace upload, cwdMap pull, unselected preservati
   assert.match(await remoteMirrorText(relOf(a1, 'session-a')), /a1/)
   assert.match(await remoteMirrorText(relOf(b1, 'session-b')), /b1/)
 
-  // Device 2 maps origin cwd A→a2, B→b2 and only selects local A.
+  // Device 2 has no workspaces yet; it maps origin cwd A→a2, B→b2. Pull is
+  // deliberately wider than push: it restores every cloud session and
+  // recreates the cloud workspaces locally, even though push only selects A.
   const registry2 = { current: [] }
   const cwdMap = normalizeCwdMap([{ from: path.join(TMP, 'device1'), to: path.join(TMP, 'device2') }])
   const scope2A = scopeFor(d2Root, d2Repo, registry2, 'selected', [a2], cwdMap)
   const engine2 = engineFor('22222222-aaaa-bbbb-cccc-000000000002', d2Root, d2Repo, registry2, scope2A, cwdMap)
   r = await engine2.pull()
   assert.equal(r.ok, true, r.error)
-  assert.equal(r.restored, 1)
-  assert.ok(r.workspaceSkipped >= 1)
+  assert.equal(r.restored, 2)
+  assert.equal(r.workspaceSkipped, 0)
+  assert.equal(r.workspacesCreated, 2)
+  assert.equal(r.sessionsAttached, 2)
+  assert.deepEqual(registry2.current.map(item => path.resolve(item.path)).sort(), [await fs.realpath(a2), await fs.realpath(b2)].sort())
+  assert.deepEqual(registry2.current.flatMap(item => item.sessionIds).sort(), ['session-a', 'session-b'])
   const d2AFile = path.join(d2Root, projectKey(a2), 'session-a', 'session.v4.jsonl')
   const d2BFile = path.join(d2Root, projectKey(b2), 'session-b', 'session.v4.jsonl')
   assert.equal(await exists(d2AFile), true)
-  assert.equal(await exists(d2BFile), false)
+  assert.equal(await exists(d2BFile), true)
   assert.match(await fs.readFile(d2AFile, 'utf8'), /a1/)
   assert.ok((await fs.readFile(d2AFile, 'utf8')).includes(JSON.stringify(a2)))
+  assert.match(await fs.readFile(d2BFile, 'utf8'), /b1/)
+  assert.ok((await fs.readFile(d2BFile, 'utf8')).includes(JSON.stringify(b2)))
 
   // Device 1 selects only A; modifies A and B, creates unmanaged C.
   registry1.current = [{ id: 'wsa', path: a1, sessionIds: ['session-a'] }]
@@ -109,11 +132,12 @@ test('two devices: selected-workspace upload, cwdMap pull, unselected preservati
   let probe = runGit(['--git-dir', remote, 'cat-file', '-e', `main:sessions/${relOf(c1, 'session-c')}`])
   assert.notEqual(probe.code, 0)
 
-  // Device 2 pulls updated selected A only.
+  // Device 2 pulls: A is updated, B stays at its previous remote version.
   r = await engine2.pull()
   assert.equal(r.ok, true, r.error)
   assert.match(await fs.readFile(d2AFile, 'utf8'), /a2/)
-  assert.equal(await exists(d2BFile), false)
+  assert.equal(await exists(d2BFile), true)
+  assert.match(await fs.readFile(d2BFile, 'utf8'), /b1/)
 
   // Device 1 deletes local selected A: real deletion is committed while B survives.
   await fs.rm(path.join(d1Root, relOf(a1, 'session-a')))
@@ -124,11 +148,11 @@ test('two devices: selected-workspace upload, cwdMap pull, unselected preservati
   assert.notEqual(probe.code, 0)
   assert.match(await remoteMirrorText(relOf(b1, 'session-b')), /b1/)
 
-  // Device 2 pull sees the selected-workspace deletion and prunes the unchanged restored copy.
+  // Device 2 pull sees the deletion (A's owner on device 1 pushed it) and prunes the unchanged restored copy.
   r = await engine2.pull()
   assert.equal(r.ok, true, r.error)
   assert.equal(await exists(d2AFile), false)
 
-  // Old unselected B must never appear from the pull.
-  assert.equal(await exists(d2BFile), false)
+  // B still exists on the other device, so it must be kept locally.
+  assert.equal(await exists(d2BFile), true)
 })

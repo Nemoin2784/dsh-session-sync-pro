@@ -11,6 +11,10 @@
 - Real DSH `0.2.2-rc.5` boot: the profile loads `dsh-session-sync@0.4.7-compat.0` with no activation warnings; `/sync` is listed by `commands.list`, `sync_status` / `sync_pull` / `sync_push` / `sync_prune` / `sync_forget` are registered in the tools service, and the `/sync status` handler returns `success`.
 - DSH 0.3+ behavior is unchanged: the original code paths stay active whenever the newer packages/APIs exist. The full `pnpm test` suite passes (172 pass, 0 fail, 30 skipped on Windows).
 
+### Changed
+
+- **Workspace scope now filters upload only; pull restores everything**: `workspaceSyncMode: selected` / `workspacePaths` no longer restrict pull. `SyncEngine.pull()` restores every cloud session and deliverable file; when a cloud workspace is missing from this device's workspace registry, the new `lib/cloud-workspaces.mjs` creates it (`path`, `title`) and attaches the restored sessions (`attachSession`), honoring `cwdMap`. Existing workspaces are reused by real path (no duplicates); unsafe/unknown/archived/foreign paths are skipped; hosts without `workspaceRegistry.create`/`attachSession` degrade safely. Deliverable manifests now record the origin `path`, pushing still respects `workspaceSyncMode`. Pull results and the `sync_status`/`sync_pull` summaries gained `workspacesCreated` and `sessionsAttached`. The settings UI and READMEs were updated to match.
+
 ### Notes
 
 - DSH 0.2.x does not load the Settings workbench UI (`dsh.client` metadata is ignored by 0.2.x app-boot); use the `/sync` command or the `sync_*` model tools there. Only `0.2.2-rc.5` was exercised; `0.2.0` / `0.2.1` were not tested.

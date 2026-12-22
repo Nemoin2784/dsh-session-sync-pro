@@ -112,7 +112,7 @@
 
 1. **连接参数**：查看或修改远端地址与分支；配置写入当前 DSH profile，凭据只显示打码值。
 2. **连接检测**：点击「检测连接」进行只读探测，确认远端分支可访问；检测通过后才能完成配置。
-3. **工作区同步范围**：选择「全部工作区」（默认，保持原行为）或「仅所选工作区」，从当前 DSH 工作区列表逐项勾选并保存。未选工作区的会话不会上传或导入，也不会删除远端与本机已有会话。
+3. **工作区同步范围（仅限制上传）**：选择「全部工作区」（默认，保持原行为）或「仅所选工作区」，从当前 DSH 工作区列表逐项勾选并保存。未选工作区的会话不会上传；拉取时会恢复云端全部会话，并为本机缺少的云端工作区自动新建目录并挂接会话（按 `cwdMap` 映射），deliverables 同步开启时也会恢复云端工作区文件。不会删除远端与本机已有会话。
 4. **完成配置**：保存进度并点击「完成配置」，进度显示 4/4。之后可在「同步控制台」手动推送本机会话、拉取远端更新或检查仓库状态，也可继续使用原来的 `/sync`、`sync_*` 工具与自动模式。
 
 界面只读取配置、同步元数据与脱敏状态，不读取或展示会话正文；连接检测不会提交或推送。
@@ -197,8 +197,8 @@ sync: cancelled: approval requires an open turn; /sync commands run between turn
 | `cwdMap` | `[]` | 恢复期 cwd 投影表 `[{from, to}]`（最长前缀优先；未命中的跨平台 cwd 归一到 `<sessionRoot>/--unmapped--`，只读） |
 | `followSessionSymlinks` | `false` | 是否跟随 realpath 仍在 `sessionRoot` 内的符号链接（Android/proot 诊断） |
 | `importMode` | `all` | 下行导入过滤：`all` 恢复镜像里全部会话；`non-archived` 跳过标记归档的会话（上行永远完整；取消后下一次拉取补全完整列表） |
-| `workspaceSyncMode` | `all` | 工作区同步范围：`all` 全部工作区（原行为）；`selected` 仅参与 `workspacePaths` 所选工作区，未选项不上传、不导入、不删除已有内容 |
-| `workspacePaths` | `[]` | `workspaceSyncMode: selected` 时勾选的工作区本机绝对路径，至少一项；策略按设备保存在本机 profile |
+| `workspaceSyncMode` | `all` | 上传（push）的工作区范围：`all` 全部工作区（原行为）；`selected` 仅上传 `workspacePaths` 所选工作区。拉取（pull）不受限制：始终恢复云端全部会话并补齐本机缺失的工作区 |
+| `workspacePaths` | `[]` | `workspaceSyncMode: selected` 时勾选参与上传的工作区本机绝对路径，至少一项；策略按设备保存在本机 profile |
 | `workbenchSetupComplete` | `false` | 图形设置页的配置引导是否已点击完成；仅影响界面进度，不限制同步能力 |
 | `forkRetentionDays` | `0` | fork 保留窗口（天）：`0`（默认）保留全部 fork；`N` 表示每次推送前清理超过 `N` 天的已提交 fork（`30` 即按月策略）。未提交的 fork 永不触碰；删除的字节仍留在镜像历史里 |
 | `confirmVia` | `auto` | 确认通道：`auto`（优先 userQuestions，其次 approval）、`userQuestions`、`approval` |
@@ -225,8 +225,8 @@ sync: cancelled: approval requires an open turn; /sync commands run between turn
 | `cwdMap` | `[]` | 恢复期 cwd 投影表 `[{from, to}]`（最长前缀优先；未命中的跨平台 cwd 归一到 `<sessionRoot>/--unmapped--`，只读） |
 | `followSessionSymlinks` | `false` | 是否跟随 realpath 仍在 `sessionRoot` 内的符号链接（Android/proot 诊断） |
 | `importMode` | `all` | 下行导入过滤：`all` 恢复镜像里全部会话；`non-archived` 跳过标记归档的会话（上行永远完整；取消后下一次拉取补全完整列表） |
-| `workspaceSyncMode` | `all` | 工作区同步范围：`all` 全部工作区；`selected` 仅所选工作区参与上传与导入（双向保守，不删除未选工作区的已有内容） |
-| `workspacePaths` | `[]` | 所选工作区的本机绝对路径；`selected` 时至少一项，且必须是当前已注册或已保存的历史工作区 |
+| `workspaceSyncMode` | `all` | 上传（push）的工作区范围：`all` 全部工作区；`selected` 仅所选工作区参与上传（只限制上传，不限制拉取；拉取恢复云端全部会话并补齐缺失工作区，不删除未选工作区的已有内容） |
+| `workspacePaths` | `[]` | 所选上传工作区的本机绝对路径；`selected` 时至少一项，且必须是当前已注册或已保存的历史工作区 |
 | `workbenchSetupComplete` | `false` | 图形设置页四步引导是否完成（持久化在 profile，仅影响进度展示） |
 | `forkRetentionDays` | `0` | fork 保留窗口（天）：`0`（默认）保留全部 fork；`N` 表示每次推送前清理超过 `N` 天的已提交 fork（`30` 即按月策略）。未提交的 fork 永不触碰；删除的字节仍留在镜像历史里 |
 | `confirmVia` | `auto` | 确认通道：`auto`（优先 userQuestions，其次 approval）、`userQuestions`、`approval` |
