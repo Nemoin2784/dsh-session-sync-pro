@@ -7,7 +7,7 @@
 
 # dsh-session-sync
 
-Current version `0.4.5` ([Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro), the Settings GUI fork based on PerryLink's `dsh-session-sync` 0.3.19).
+Current version `0.4.6` ([Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro), the Settings GUI fork based on PerryLink's `dsh-session-sync` 0.3.19).
 
 **Mirror your session store into a git repository you control — sync across devices, keep both sides on conflict, never lose a turn.**
 
@@ -66,8 +66,8 @@ This fork is released independently from [Nemoin2784/dsh-session-sync-pro](https
    ```sh
    # git channel (latest main; equivalent to git+https://github.com/Nemoin2784/dsh-session-sync-pro.git)
    dsh plugin --profile web add github:Nemoin2784/dsh-session-sync-pro
-    # tarball channel: download dsh-session-sync-0.4.5.tgz from this repository's GitHub Release
-    dsh plugin --profile web add ./dsh-session-sync-0.4.5.tgz
+    # tarball channel: download dsh-session-sync-0.4.6.tgz from this repository's GitHub Release
+    dsh plugin --profile web add ./dsh-session-sync-0.4.6.tgz
    ```
 
    No build step — `index.mjs`, `client.js`, and `lib/` are the shipped artifacts.
@@ -133,10 +133,12 @@ $DSH_HOME/sessions ──mirror──▶ commit ──push──▶ [sessions] �
 | `/sync pull` | | ✅ | Fetch + merge with keep-both semantics (local kept, remote preserved as forks); also restores mirrored sessions this device is missing, even when the remote has nothing new to merge |
 | `/sync push` | | ✅ | Mirror + commit + push; never force-pushes, reconciles and retries once on rejection |
 | `/sync prune` | | ✅ (with `--apply`) | List or delete old committed forks: `--older-than <days> [--apply]` (dry run by default; `--apply` confirms, deletes, and commits — the bytes stay recoverable from the mirror history) |
+| `/sync forget <workspace> [apply]` | | ✅ (with `apply`) | Explicitly forget a workspace: dry-run by default; apply writes merge-safe SHA-256-only tombstones, removes mirror copies and pushes. Peers quarantine their local session copies after pulling and later pushes cannot resurrect them. Live sessions stay untouched, ordinary workspace files are never deleted, and older git history or the local quarantine can still recover bytes — this is not forensic secure erase |
 | `sync_status` | ✅ | — | Same facts as `/sync status` for the model |
 | `sync_pull` | | ✅ | Model-callable pull |
 | `sync_push` | | ✅ | Model-callable push |
 | `sync_prune` | | ✅ (with `--apply`) | Model-callable fork prune (dry run by default) |
+| `sync_forget` | | ✅ (with `apply: true`) | Model-callable explicit workspace forget (dry run previews workspace, session and mirror matches) |
 
 ### Examples
 
@@ -155,12 +157,13 @@ These are the plugin's real entry points; install once, then call one.
 **Detailed example** — command `/sync help`:
 
 ```text
-sync: usage — /sync [status | pull | push | diff | prune | log | help]
+sync: usage — /sync [status | pull | push | diff | prune | forget <workspace> [apply] | log | help]
   status  show mirror state (default): branch, remote, ahead/behind, dirty, forks
   pull    fetch + merge remote changes (keep-both; confirms first)
   push    mirror + commit + push local changes (confirms first)
   diff    uncommitted changes + HEAD..remote stat (read-only)
   prune   list or delete fork files: --older-than <days> [--apply] (dry run without --apply)
+  forget  preview or forget a workspace on all devices: <name-or-key> [apply] (dry run without apply)
   log     last commits in the sync repository
 ```
 

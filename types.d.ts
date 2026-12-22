@@ -144,6 +144,8 @@ export interface Config {
   workspacePaths?: string[]
   /** 图形设置页的四步配置引导是否已完成（仅影响界面进度，不影响同步能力）。 */
   workbenchSetupComplete?: boolean
+  /** 是否同步所选工作区的普通文件（默认 false；敏感文件与依赖目录不镜像，不删除本机真实工作区文件）。 */
+  syncDeliverables?: boolean
   /**
    * fork 保留窗口（天；默认 0 = 关闭）。> 0 时每次推送前删除超过窗口的
    * **已提交** fork 文件；未提交的 fork 永远留给人工。删除的字节留在镜像
@@ -286,5 +288,34 @@ export interface PruneValue {
   failed?: string[]
   /** apply 时删后提交的提交 sha。 */
   committed?: string
+  error?: string
+}
+
+/** sync_forget 工具规范结果。 */
+export interface ForgetValue {
+  ok: boolean
+  /** false = 预演（默认）；true = 已写入同步墓碑、清理镜像并推送。 */
+  apply?: boolean
+  /** 用户给定的工作区键或目录名子串。 */
+  target?: string
+  /** 命中的镜像/本机会话目录键（完整目录名）。 */
+  matchedWorkspaceKeys?: string[]
+  /** 命中的会话 id（仅 id，不含目录前缀）。 */
+  matchedSessionIds?: string[]
+  /** 将被/已被清理的镜像路径（仅镜像内，不触及真实工作区交付文件）。 */
+  mirrorPaths?: string[]
+  /** 本机对应会话目录（键/会话 id）。 */
+  localSessionDirs?: string[]
+  /** apply 成功时墓碑已随推送到达远端。 */
+  pushed?: boolean
+  tombstoneFiles?: number
+  mirrorFilesRemoved?: number
+  /** 已移入 repo/.git 下本地隔离区的会话目录（键/会话 id）。 */
+  quarantined?: string[]
+  /** 仍被宿主使用而原样保留的活会话目录。 */
+  keptLive?: string[]
+  committed?: string
+  head?: string
+  warnings?: string[]
   error?: string
 }

@@ -7,7 +7,7 @@
 
 # dsh-session-sync
 
-当前版本 `0.4.5`（[Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro) 图形界面分支，基于 PerryLink 的 `dsh-session-sync` 0.3.19）。
+当前版本 `0.4.6`（[Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro) 图形界面分支，基于 PerryLink 的 `dsh-session-sync` 0.3.19）。
 
 **把会话存储镜像成你自己控制的 git 仓库——跨设备同步，冲突两边都留，绝不丢一轮。**
 
@@ -76,8 +76,8 @@
    ```sh
    # git 通道（最新 main；等价于 git+https://github.com/Nemoin2784/dsh-session-sync-pro.git）
    dsh plugin --profile web add github:Nemoin2784/dsh-session-sync-pro
-    # tarball 通道：下载本仓库 GitHub Release 的 dsh-session-sync-0.4.5.tgz
-    dsh plugin --profile web add ./dsh-session-sync-0.4.5.tgz
+    # tarball 通道：下载本仓库 GitHub Release 的 dsh-session-sync-0.4.6.tgz
+    dsh plugin --profile web add ./dsh-session-sync-0.4.6.tgz
    ```
 
    无构建步骤——`index.mjs`、`client.js` 与 `lib/` 即发布产物。
@@ -143,10 +143,12 @@ $DSH_HOME/sessions ──镜像──▶ 提交 ──推送──▶ [sessions]
 | `/sync pull` | | ✅ | fetch + 合并（两边保留语义；本地保留、远端留存为 fork），并把镜像里本机缺失的会话补回（即使远端无新提交） |
 | `/sync push` | | ✅ | 镜像 + 提交 + 推送；绝不强推，被拒时拉取调和后重试一次 |
 | `/sync prune` | | ✅（`--apply` 时） | 列出或删除已提交的旧 fork：`--older-than <days> [--apply]`（默认预演；`--apply` 需确认，删除后提交，字节仍可从镜像历史恢复） |
+| `/sync forget <工作区> [apply]` | | ✅（`apply` 时） | 显式遗忘一个工作区：默认预演；应用后写入仅含 SHA-256 的可合并墓碑、删除镜像副本并推送；各设备拉取后隔离该工作区本机会话副本且后续推送不会复活。活会话原样保留，普通工作区文件不删除；旧 git 历史和本地隔离副本仍可恢复，不是取证级擦除 |
 | `sync_status` | ✅ | — | 为模型提供 `/sync status` 同样的信息 |
 | `sync_pull` | | ✅ | 模型可调用的拉取 |
 | `sync_push` | | ✅ | 模型可调用的推送 |
 | `sync_prune` | | ✅（`--apply` 时） | 模型可调用的 fork 清理（默认预演） |
+| `sync_forget` | | ✅（`apply: true` 时） | 模型可调用的显式工作区遗忘（默认只预演工作区与会话/镜像路径） |
 
 ### 示例
 
@@ -155,12 +157,13 @@ $DSH_HOME/sessions ──镜像──▶ 提交 ──推送──▶ [sessions]
 **详细示例** —— 命令 `/sync help`：
 
 ```text
-sync: usage — /sync [status | pull | push | diff | prune | log | help]
+sync: usage — /sync [status | pull | push | diff | prune | forget <workspace> [apply] | log | help]
   status  show mirror state (default): branch, remote, ahead/behind, dirty, forks
   pull    fetch + merge remote changes (keep-both; confirms first)
   push    mirror + commit + push local changes (confirms first)
   diff    uncommitted changes + HEAD..remote stat (read-only)
   prune   list or delete fork files: --older-than <days> [--apply] (dry run without --apply)
+  forget  preview or forget a workspace on all devices: <name-or-key> [apply] (dry run without apply)
   log     last commits in the sync repository
 ```
 

@@ -1,7 +1,7 @@
 {
   "name": "dsh-session-sync",
   "description": "Cross-device sync for DeepSeek Harness sessions with a built-in Settings workbench: guided setup, per-workspace bidirectional sync selection, append-only keep-both merge, /sync command, sync_* tools, and configurable auto push/pull",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Nemoin2784/dsh-session-sync-pro.git"
@@ -166,18 +166,6 @@
     "@deepseek-ai/dsh-working-directory": "0.3.0-rc.1",
     "@deepseek-ai/dsh-package-manifest": "0.3.0-rc.1"
   },
-  "scripts": {
-    "check": "pnpm run lint && pnpm run typecheck && pnpm test && pnpm run check:readmes && pnpm run verify:self-contained && pnpm run check:lockfile && pnpm run typecheck:ci && pnpm run verify:artifacts",
-    "typecheck": "tsc -p tsconfig.check.json",
-    "typecheck:ci": "tsc -p tsconfig.check.ci.json",
-    "test": "node --test \"test/*.test.mjs\" \"test/*.test.cjs\"",
-    "coverage": "node --test --experimental-test-coverage \"test/*.test.mjs\" \"test/*.test.cjs\"",
-    "lint": "oxlint",
-    "verify:self-contained": "node scripts/verify-self-contained.mjs",
-    "check:lockfile": "node scripts/check-lockfile-drift.mjs",
-    "verify:artifacts": "node scripts/verify-artifacts.mjs",
-    "check:readmes": "node scripts/verify-readmes.mjs"
-  },
   "keywords": [
     "dsh",
     "dsh-plugin",
@@ -194,7 +182,6 @@
     "node": "^22.19.0 || >=24.9.0",
     "dsh": ">=0.3.0-rc.1 <0.5.0-0"
   },
-  "packageManager": "pnpm@11.7.0",
   "publishConfig": {
     "access": "public"
   },
@@ -203,5 +190,17 @@
     "type": "individual",
     "url": "https://github.com/sponsors/PerryLink"
   },
-  "icon": "icon.svg"
+  "icon": "icon.svg",
+  "scripts": {
+    "check": "pnpm run lint && pnpm run typecheck && pnpm test && pnpm run check:readmes && pnpm run verify:self-contained && pnpm run check:lockfile && pnpm run typecheck:ci && pnpm run verify:artifacts",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "typecheck:ci": "tsc -p tsconfig.check.ci.json",
+    "test": "node --test \"test/*.test.mjs\" \"test/*.test.cjs\"",
+    "coverage": "node --test --experimental-test-coverage \"test/*.test.mjs\" \"test/*.test.cjs\"",
+    "lint": "oxlint",
+    "verify:self-contained": "node scripts/verify-self-contained.mjs",
+    "check:lockfile": "node scripts/check-lockfile-drift.mjs",
+    "verify:artifacts": "node scripts/verify-artifacts.mjs",
+    "check:readmes": "node scripts/verify-readmes.mjs"
+  }
 }

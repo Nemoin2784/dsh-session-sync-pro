@@ -38,6 +38,7 @@ import {
   STATE_KEY,
   TOOL_PULL,
   TOOL_PRUNE,
+  TOOL_FORGET,
   TOOL_PUSH,
   TOOL_STATUS,
 } from './lib/constants.mjs'
@@ -440,6 +441,7 @@ const TOOL_TEXT = {
     pullDescription: 'Pull remote session changes into the local sync mirror with append-only keep-both merge semantics (local version kept, remote version preserved as fork files — never silently overwritten), and restore mirrored sessions this device is missing even when the remote has nothing new to merge. Never rewrites a session the host holds live. Requires user confirmation.',
     pushDescription: 'Mirror local session files into the sync repo, commit, and push to the configured remote. Never force-pushes; a rejected push reconciles by pulling first and retries once. Requires user confirmation.',
     pruneDescription: 'List or delete fork files (the both-sides-kept copies a conflict leaves in the sync mirror). Dry run by default: reports what would be removed, the age window, and the files kept because they were never committed. With apply: true it deletes them, commits the deletion, and prints the recovery commit — the bytes stay in the mirror history. Requires user confirmation when apply is true.',
+    forgetDescription: 'Forget a workspace across all syncing devices. Dry run by default. With apply: true, writes deterministic synced tombstones, removes its session copies from the mirror and pushes; host-side session copies covered by the tombstone are moved to a local quarantine under the sync repo .git directory (live sessions are skipped, real workspace deliverables are never deleted). Requires user confirmation when apply is true.',
   },
 }
 
@@ -780,6 +782,98 @@ export function makeSyncPruneTool(deps) {
 }
 
 /**
+ * sync_forget 工具定义（默认预演；apply 时确认并推送墓碑）。
+ * @param {object} deps - {engine, ctx, confirmVia, eventGate, logger}。
+ * @returns {object} 工具定义。
+ */
+export function makeSyncForgetTool(deps) {
+  return defineTool({
+    name: TOOL_FORGET,
+    description: TOOL_TEXT.en.forgetDescription,
+    parameters: {
+      target: {
+        type: 'string',
+        description: 'Workspace directory key or a distinctive workspace folder name, e.g. DeepSeek_Harness_QQbot. Exact or substring match, case-insensitive; filesystem paths are rejected.',
+      },
+      apply: {
+        type: 'boolean',
+        description: 'false (default) previews matched workspaces, sessions and mirror paths; true forgets them on all devices after confirmation and pushes the tombstones.',
+      },
+    },
+    output: {
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          ok: { type: 'boolean', required: true },
+          apply: { type: 'boolean' },
+          target: { type: 'string' },
+          matchedWorkspaceKeys: { type: 'array', items: { type: 'string' } },
+          matchedSessionIds: { type: 'array', items: { type: 'string' } },
+          mirrorPaths: { type: 'array', items: { type: 'string' } },
+          localSessionDirs: { type: 'array', items: { type: 'string' } },
+          pushed: { type: 'boolean' },
+          tombstoneFiles: { type: 'integer' },
+          mirrorFilesRemoved: { type: 'integer' },
+          quarantined: { type: 'array', items: { type: 'string' } },
+          keptLive: { type: 'array', items: { type: 'string' } },
+          committed: { type: 'string' },
+          head: { type: 'string' },
+          warnings: { type: 'array', items: { type: 'string' } },
+          error: { type: 'string' },
+        },
+      },
+      render(_args, value) {
+        const lines = [
+          `sync forget (${value.ok ? (value.apply ? 'applied' : 'dry run') : 'failed'}): ${value.target ?? ''}`,
+          `  workspaces: ${(value.matchedWorkspaceKeys ?? []).join(', ') || '(none)'}`,
+          `  sessions matched: ${(value.matchedSessionIds ?? []).length}`,
+        ]
+        if (value.apply && value.ok) {
+          lines.push(`  mirror files removed: ${value.mirrorFilesRemoved ?? 0}`)
+          lines.push(`  local sessions quarantined: ${(value.quarantined ?? []).length}`)
+          if ((value.keptLive ?? []).length > 0) lines.push(`  live sessions kept: ${(value.keptLive ?? []).join(', ')}`)
+          lines.push(`  pushed: ${value.pushed === true ? 'yes' : 'no'}${value.head ? ` (${value.head})` : ''}`)
+        }
+        if (value.error) lines.push(`  error: ${value.error}`)
+        for (const warning of value.warnings ?? []) lines.push(`  warning: ${warning}`)
+        return [{ type: 'text', text: lines.join('\n') }]
+      },
+    },
+    async execute(args, exec) {
+      exec.signal?.throwIfAborted()
+      const apply = args?.apply === true
+      if (apply) {
+        const verdict = await confirmSync(
+          {
+            ctx: deps.ctx,
+            confirmVia: deps.confirmVia,
+            action: 'forget',
+            summary: `Forget workspace ${JSON.stringify(args?.target ?? '')} on all syncing devices: push tombstones, remove its session copies from the mirror and quarantine covered local sessions (live sessions and ordinary workspace deliverables are not deleted).`,
+          },
+          exec.agent,
+          exec.signal,
+        )
+        if (!verdict.allowed) return errorValue(verdict.reason ?? 'confirmation failed (fail closed)')
+      }
+      const result = await deps.engine.forgetWorkspace({ target: args?.target, apply, signal: exec.signal })
+      if (apply && exec.agent?.session !== null && exec.agent?.session !== undefined) {
+        maybeAppendSessionEvent(exec.agent.session, SESSION_EVENTS.PUSH, {
+          sessionId: exec.agent.session.id,
+          ok: result.ok,
+          error: result.error,
+          pushed: result.pushed,
+          mirrored: 0,
+          deleted: result.mirrorFilesRemoved,
+          head: result.head,
+        }, deps.eventGate, (message) => deps.logger.warn(message))
+      }
+      return result
+    },
+  })
+}
+
+/**
  * 向 fork 子会话注入冲突通知：说明远端版本已留存为 fork 文件、两边历史
  * 都完整。通知是持久的 user/message（本插件自有的 producer-owned source），
  * 派生历史会投影它。
@@ -1105,7 +1199,7 @@ export function apply(ctx, config = {}) {
     ctx.commands.register({
       name: COMMAND_NAME,
       description: 'Cross-device session sync: status, pull/push the git mirror with keep-both conflict resolution, or diff against the last-fetched remote.',
-      input: { hint: '[status | pull | push | diff | prune | log | help]' },
+      input: { hint: '[status | pull | push | diff | prune | forget <workspace> [apply] | log | help]' },
       async handler(invocation) {
         return handleSyncCommand(invocation)
       },
@@ -1122,16 +1216,17 @@ export function apply(ctx, config = {}) {
     const session = agent?.session
     const action = rawInput.trim().split(/\s+/u)[0]?.toLowerCase() || 'status'
     try {
-      if (action === 'help' || (action !== 'status' && action !== 'pull' && action !== 'push' && action !== 'diff' && action !== 'prune' && action !== 'log')) {
+      if (action === 'help' || (action !== 'status' && action !== 'pull' && action !== 'push' && action !== 'diff' && action !== 'prune' && action !== 'forget' && action !== 'log')) {
         return {
           kind: 'success',
           text: [
-            'sync: usage — /sync [status | pull | push | diff | prune | log | help]',
+            'sync: usage — /sync [status | pull | push | diff | prune | forget <workspace> [apply] | log | help]',
             '  status  show mirror state (default): branch, remote, ahead/behind, dirty, forks',
             '  pull    fetch + merge remote changes (keep-both; confirms first)',
             '  push    mirror + commit + push local changes (confirms first)',
             '  diff    uncommitted changes + HEAD..remote stat (read-only)',
             '  prune   list or delete fork files: --older-than <days> [--apply] (dry run without --apply)',
+            '  forget  preview or forget a workspace on all devices: <name-or-key> [apply] (dry run without apply)',
             '  log     last commits in the sync repository',
           ].join('\n'),
         }
@@ -1190,6 +1285,48 @@ export function apply(ctx, config = {}) {
         const pruned = await engine.pruneForks({ olderThanDays, apply })
         return { kind: pruned.ok ? 'success' : 'error', text: renderPrune(pruned) }
       }
+      if (action === 'forget') {
+        const parts = rawInput.trim().split(/\s+/u).slice(1)
+        const apply = parts.some(token => token === '--apply' || token === 'apply')
+        const target = parts.filter(token => token !== '--apply' && token !== 'apply').join(' ')
+        if (apply) {
+          const verdict = await confirmSync({
+            ctx,
+            confirmVia: resolved.confirmVia,
+            action: 'forget',
+            summary: `Forget workspace ${JSON.stringify(target)} on all syncing devices: push tombstones, remove mirror session copies and quarantine covered local sessions (live sessions and ordinary workspace deliverables stay).`,
+          }, agent, signal)
+          if (!verdict.allowed) {
+            const reason = verdict.reason ?? 'no confirmation answerer (fail closed)'
+            logger.info(`sync forget denied (${verdict.channel}: ${reason})`)
+            return { kind: 'error', text: `sync: cancelled: ${reason}` }
+          }
+        }
+        const forgotten = await engine.forgetWorkspace({ target, apply, signal })
+        if (apply && session !== null && session !== undefined) {
+          maybeAppendSessionEvent(session, SESSION_EVENTS.PUSH, {
+            sessionId: session.id,
+            ok: forgotten.ok,
+            error: forgotten.error,
+            pushed: forgotten.pushed,
+            mirrored: 0,
+            deleted: forgotten.mirrorFilesRemoved,
+            head: forgotten.head,
+          }, eventGate, warn)
+        }
+        const lines = [
+          `sync forget (${forgotten.ok ? (apply ? 'applied' : 'dry run') : 'failed'}): ${forgotten.target ?? target}`,
+          `  workspaces: ${(forgotten.matchedWorkspaceKeys ?? []).join(', ') || '(none)'}`,
+          `  sessions: ${(forgotten.matchedSessionIds ?? []).length}`,
+        ]
+        if (apply && forgotten.ok) {
+          lines.push(`  mirror files removed: ${forgotten.mirrorFilesRemoved ?? 0}; local sessions quarantined: ${(forgotten.quarantined ?? []).length}; live kept: ${(forgotten.keptLive ?? []).length}`)
+          lines.push(`  pushed: ${forgotten.pushed === true ? 'yes' : 'no'}${forgotten.head ? ` (${forgotten.head})` : ''}`)
+        }
+        if (forgotten.error) lines.push(`  error: ${forgotten.error}`)
+        for (const warning of forgotten.warnings ?? []) lines.push(`  warning: ${warning}`)
+        return { kind: forgotten.ok ? 'success' : 'error', text: lines.join('\n') }
+      }
       // pull / push：覆盖性操作必须经确认门（无回答者失败关闭）。
       const summary = action === 'push'
         ? 'Local session files will be mirrored, committed, and pushed to the sync remote (never force-pushed).'
@@ -1247,6 +1384,7 @@ export function apply(ctx, config = {}) {
       toolCtx.tools.register(makeSyncPullTool({ engine, ctx, confirmVia: resolved.confirmVia, eventGate, logger }))
       toolCtx.tools.register(makeSyncPushTool({ engine, ctx, confirmVia: resolved.confirmVia, eventGate, logger }))
       toolCtx.tools.register(makeSyncPruneTool({ engine, ctx, confirmVia: resolved.confirmVia, eventGate, logger }))
+      toolCtx.tools.register(makeSyncForgetTool({ engine, ctx, confirmVia: resolved.confirmVia, eventGate, logger }))
     })
   }
 

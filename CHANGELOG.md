@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.6] - 2026-12-21
+
+### Added
+
+- **Explicit workspace forget (`/sync forget <workspace> [apply]`, `sync_forget`)**: dry-run by default; an applied forget writes deterministic, hashed tombstones that travel over git, removes the workspace's session copies from the mirror and pushes without force-pushing. Peers that merge the tombstones quarantine their local copies on pull and never resurrect them on later pushes. Active (live) host sessions are left untouched; covered idle host copies move to `repoDir/.git/dsh-session-sync-quarantine/<stamp-if-any>/` so they stay locally recoverable. Ordinary workspace deliverables are never removed. The encrypted backend refuses explicit forget until authenticated tombstone transport is implemented, and reports that no change was made.
+- **Tombstone tests**: real-Git two-device integration coverage for dry-run, remote deletion, local quarantine, deliverable preservation, peer propagation and anti-resurrection, plus unit coverage for deterministic merge-safe hashed markers and live-session protection.
+
+### Notes
+
+- Forget removes current mirror state and covered local session copies; it does not rewrite git history, so older commits and backups can still contain earlier session bytes. It is a synced removal, not a forensic secure-erase guarantee.
+
 ## [0.4.5] - 2026-12-21
 
 ### Fixed
