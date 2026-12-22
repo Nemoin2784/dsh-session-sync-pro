@@ -1,5 +1,20 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **DSH 0.2.x compatibility (`0.4.7-compat.0`, branch `compat/dsh-0.2.2`)**: `engines.dsh` is now `>=0.2.0-0 <0.4.0-0 || >=0.2.3-0 <0.3.0-0` (same as upstream `dsh-session-sync`), and peer ranges were widened to match upstream. `@deepseek-ai/dsh-session-data` and `@deepseek-ai/dsh-session-store` are imported dynamically and declared optional; on DSH 0.2.x, where those packages do not exist, the plugin still imports. The adaptive session-event gate fails closed when `checkSessionLog` / `Session.fromData` are unavailable, and conflict child-session forks fall back to the synchronous `ctx.sessions.fork(source, boundary, childId)` API.
+
+### Verified
+
+- Real DSH `0.2.2-rc.5` boot: the profile loads `dsh-session-sync@0.4.7-compat.0` with no activation warnings; `/sync` is listed by `commands.list`, `sync_status` / `sync_pull` / `sync_push` / `sync_prune` / `sync_forget` are registered in the tools service, and the `/sync status` handler returns `success`.
+- DSH 0.3+ behavior is unchanged: the original code paths stay active whenever the newer packages/APIs exist. The full `pnpm test` suite passes (172 pass, 0 fail, 30 skipped on Windows).
+
+### Notes
+
+- DSH 0.2.x does not load the Settings workbench UI (`dsh.client` metadata is ignored by 0.2.x app-boot); use the `/sync` command or the `sync_*` model tools there. Only `0.2.2-rc.5` was exercised; `0.2.0` / `0.2.1` were not tested.
+
 ## [0.4.6] - 2026-12-21
 
 ### Added

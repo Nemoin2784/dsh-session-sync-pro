@@ -21,11 +21,27 @@ import { randomUUID } from 'node:crypto'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import Schema from '@deepseek-ai/schemastery'
-import { checkSessionLog, KNOWN_SESSION_EVENT_TYPES, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
-import { Session } from '@deepseek-ai/dsh-session-store'
+import * as sessionCore from '@deepseek-ai/dsh-session'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { defineTool } from '@deepseek-ai/dsh-tools'
+// DSH 0.2.x 兼容：0.2.2-rc.5 的 dsh-session 没有 checkSessionLog 具名导出，也不存在
+// dsh-session-data / dsh-session-store 两个包。0.3+ 仍走原有实现；旧宿主退化为
+// 「ignorable 事件信封探测 fail-closed」+ 同步式 ctx.sessions.fork（见 forkLiveSession）。
+const { KNOWN_SESSION_EVENT_TYPES, SessionId, SessionLogOffset, checkSessionLog } = sessionCore
+/** @type {typeof import('@deepseek-ai/dsh-session-data').ArraySessionData | undefined} */
+let ArraySessionData
+/** @type {typeof import('@deepseek-ai/dsh-session-store').Session | typeof sessionCore.Session | undefined} */
+let Session = sessionCore.Session
+try {
+  ;({ ArraySessionData } = await import('@deepseek-ai/dsh-session-data'))
+} catch {
+  // older DSH (< 0.3): session-data package absent.
+}
+try {
+  ;({ Session } = await import('@deepseek-ai/dsh-session-store'))
+} catch {
+  // older DSH (< 0.3): Session lives in dsh-session (already assigned above).
+}
 import {
   BACKENDS,
   COMMAND_NAME,
@@ -104,6 +120,7 @@ export const inject = ['sessions', 'commands', 'storageDomain', 'subprocess']
 export function probeIgnorableAppend(sessionData) {
   try {
     if (sessionData === undefined) return false
+    if (ArraySessionData === undefined || typeof checkSessionLog !== 'function' || typeof Session?.fromData !== 'function') return false
     const id = SessionId('probe-ignorable-append')
     const data = new ArraySessionData(checkSessionLog(id, undefined, undefined, undefined, 'snapshot'), sessionData)
     const session = Session.fromData(data, { mode: 'create' })
@@ -922,6 +939,10 @@ export function injectForkNotice(child, forkPaths, parentId) {
  * @returns {Promise<import('@deepseek-ai/dsh-session').Session>} 已 announce 的子会话。
  */
 export async function forkLiveSession(ctx, source, childId = SessionId(`session-${randomUUID()}`)) {
+  // DSH 0.2.x：ctx.sessions.fork(source, boundary, childId) 同步创建并进入/announce 子会话。
+  if (typeof source?.readonlyView !== 'function' && typeof ctx.sessions?.fork === 'function') {
+    return ctx.sessions.fork(source, undefined, childId)
+  }
   const sessionData = ctx.get('sessionData')
   if (sessionData === undefined) {
     throw new Error('sessionData service is unavailable; a session-level fork needs @deepseek-ai/dsh-session-data-persisted')
