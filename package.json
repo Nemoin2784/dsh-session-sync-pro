@@ -1,7 +1,7 @@
 {
   "name": "dsh-session-sync",
   "description": "Cross-device sync for DeepSeek Harness sessions with a built-in Settings workbench: guided setup, per-workspace bidirectional sync selection, append-only keep-both merge, /sync command, sync_* tools, and configurable auto push/pull",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Nemoin2784/dsh-session-sync-pro.git"

@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.7] - 2026-12-24
 
 ### Added
 
@@ -11,7 +11,7 @@
 
 ### Fixed
 
-- **Snapshot maintenance is no longer mistaken for a remote deletion**: pushing a surviving local session was blocked when its path had once been absent from the mirror. The old history probe treated *any* ancestor that touched a now-missing path as deletion evidence, including mirror resets (`clear current cloud snapshot`, `clear local mirror snapshot`), `pre-compact snapshot` commits and pre-pull checkpoints. Those commits rebuild mirror state; they do not mean the user deleted a session. `GitBackend.deletedFromHead()` now reads commit subjects and path statuses and only accepts a deleted path from an actual sync-push commit. Real remote deletions remain protected, and sessions omitted by snapshot maintenance can be uploaded again from their surviving local copies. Real-Git regression coverage exercises all maintenance commit types in `test/resurrect-guard.test.mjs`.
+- **Explicit workspace selection wins over historical deletion evidence**: when the user selects workspaces to upload, sessions in those workspaces are uploaded even if a remote deletion or snapshot maintenance once removed them. The anti-resurrection guard remains active for implicit all-workspace pushes. `push` also treats only Git-tracked files as mirror state, stages restored copies even when their bytes match a stale untracked residue, and commits unconditionally through `commitAll` (which is a no-op when genuinely clean). Snapshot maintenance commits are not deletion evidence: `GitBackend.deletedFromHead()` only accepts deleted paths from actual sync-push commits, not mirror clears, pre-compact snapshots or pre-pull checkpoints. Real-Git regressions cover maintenance commit types and explicit selected-workspace re-upload in `test/resurrect-guard.test.mjs`.
 - **Workbench pull permission display** now uses the independent session download scope instead of the upload selection, so “all” mode reports the correct allowed-workspace count.
 - **Canonical restore paths and local scope checks**: the workbench pull gate now uses the full session restore scope instead of the upload selector. Provisioning validates registry paths, real mapped destinations and home/Documents containment (including Windows aliases), refuses symlinked parents when creating/registering, and handles the same path coming from session and file discovery only once.
 - **Automatically provisioned folders are never treated as new projects**: restore and mirroring use effective explicit+automatic mappings, including during encrypted pulls; a file-only remote project with a canonical manifest path can create its workspace, and a pull is not reported successful with silently missing workspace statistics.

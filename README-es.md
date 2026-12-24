@@ -7,7 +7,7 @@
 
 # dsh-session-sync
 
-Versión actual `0.4.6`.
+Versión actual `0.4.7`.
 
 **Convierte tu almacén de sesiones en un repositorio git que tú controlas: sincroniza entre dispositivos, conserva ambos lados ante cualquier conflicto y no pierdas nunca un turno.**
 
@@ -68,7 +68,7 @@ dsh plugin --profile <name> add github:Nemoin2784/dsh-session-sync-pro
    # canal git de este fork (main; fija un tag o usa el tarball verificado para producción; git+https://github.com/Nemoin2784/dsh-session-sync-pro.git)
    dsh plugin --profile web add github:Nemoin2784/dsh-session-sync-pro
    # canal tarball: descarga el Release verificado de Nemoin2784/dsh-session-sync-pro
-    dsh plugin --profile web add ./dsh-session-sync-0.4.6.tgz
+    dsh plugin --profile web add ./dsh-session-sync-0.4.7.tgz
    ```
 
    Sin paso de build: `index.mjs` y `lib/` son los artefactos enviados.

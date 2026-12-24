@@ -18,6 +18,7 @@ import path from 'node:path'
 import { GitBackend } from '../lib/git.mjs'
 import { SyncEngine } from '../lib/engine.mjs'
 import { mirrorSessionRoot } from '../lib/mirror.mjs'
+import { WorkspaceScope } from '../lib/workspace-scope.mjs'
 
 const GIT_OK = (() => {
   try {
@@ -48,7 +49,7 @@ async function makeTemp() {
 }
 
 /** 两个“设备”共用一个 bare remote；live 是可变集合，测试中途可把会话标成持有中。 */
-async function setupDevice(root, name, deviceId, remotePath, live = new Set()) {
+async function setupDevice(root, name, deviceId, remotePath, live = new Set(), extra = {}) {
   const sessionRoot = path.join(root, name, 'sessions')
   const repoDir = path.join(root, name, 'repo')
   await fs.mkdir(sessionRoot, { recursive: true })
@@ -73,6 +74,7 @@ async function setupDevice(root, name, deviceId, remotePath, live = new Set()) {
     reportError() {},
     onForks() {},
     logger: { debug() {}, info() {}, warn() {}, error() {} },
+    ...extra,
   })
   return { sessionRoot, repoDir, engine, git, live }
 }
@@ -329,4 +331,60 @@ test('snapshot maintenance commits do not turn surviving local sessions into rem
       assert.equal(await readLocal(a, OWNED), content, 'A receives the surviving session unchanged')
     })
   }
+})
+
+test('an explicitly selected workspace uploads a session missing from the remote, including stale untracked mirror copies', { skip: !GIT_OK && 'git binary not available' }, async (t) => {
+  const { root, remotePath, a, b } = await setupPair(t)
+  const sessionId = '11111111-2222-3333-4444-555555555555'
+  const workspacePath = path.join(root, 'explicitly-selected-workspace')
+  const extraScope = new WorkspaceScope({
+    mode: 'selected',
+    paths: [workspacePath],
+    sessionRoot: b.sessionRoot,
+    repoDir: b.repoDir,
+    getRegistry: () => ({ list: () => [{ path: workspacePath, sessionIds: [`session-${sessionId}`] }] }),
+  })
+  b.engine = new SyncEngine({
+    git: b.git, sessionRoot: b.sessionRoot, repoDir: b.repoDir, remote: remotePath, branch: 'main', deviceId: 'bbbbbbbb',
+    workspaceScope: extraScope, isSessionLive: (id) => b.live.has(id),
+    reportMeta() {}, reportError() {}, onForks() {},
+    logger: { debug() {}, info() {}, warn() {}, error() {} },
+  })
+
+  const sessionContent = `${JSON.stringify({ type: 'session', id: `session-${sessionId}`, cwd: workspacePath })}\nline1\n`
+  await writeSession(a.sessionRoot, OWNED, sessionContent)
+  assert.equal((await a.engine.push()).ok, true)
+  assert.equal((await b.engine.pull()).ok, true)
+  b.live.add(`session-${sessionId}`)
+  await fs.rm(path.join(a.sessionRoot, ...OWNED.split('/')))
+  const deletion = await a.engine.push()
+  assert.equal(deletion.ok, true, `delete push failed: ${deletion.error}`)
+  assert.equal(deletion.deleted, 1, 'the owner device deletion reaches the mirror')
+  assert.equal(remoteHas(remotePath, OWNED), false, 'the owner device deletion reaches the remote')
+  const pulledAgain = await b.engine.pull()
+  assert.equal(pulledAgain.ok, true, `peer pull after remote deletion failed: ${pulledAgain.error}`)
+  assert.equal(await hasLocal(b, OWNED), true, `the live local copy survives the remote deletion: ${JSON.stringify(pulledAgain)} live=${JSON.stringify([...b.live])}`)
+  assert.equal(remoteHas(remotePath, OWNED), false)
+  const mirrorBeforeResidue = await hasMirror(b, OWNED)
+  const trackedBeforeResidue = (await b.git.lsFiles()).filter(rel => rel === `sessions/${OWNED}`)
+  const statusBeforeResidue = await b.git.dirtyLines()
+
+  // The old bug could leave an untracked, byte-identical copy in the mirror.
+  // A selected push must stage and upload it rather than reporting unchanged.
+  assert.equal(mirrorBeforeResidue, false, `pull must remove the mirror copy after the remote deletion; tracked=${JSON.stringify(trackedBeforeResidue)}`)
+  assert.deepEqual(trackedBeforeResidue, [], `the deleted mirror entry is no longer tracked; status=${JSON.stringify(statusBeforeResidue)}`)
+  const residue = path.join(b.repoDir, 'sessions', ...OWNED.split('/'))
+  await fs.mkdir(path.dirname(residue), { recursive: true })
+  await fs.writeFile(residue, sessionContent)
+  assert.equal(await extraScope.classifyLocal(OWNED), workspacePath)
+  assert.equal(extraScope.allowsOwner(workspacePath), true)
+  const push = await b.engine.push()
+  assert.equal(push.ok, true, `selected push failed: ${push.error}`)
+  assert.equal(push.mirrored, 1, 'the selected surviving session is uploaded')
+  assert.equal(push.resurrectSkipped, 0, 'explicit selection overrides the historical deletion guard')
+  assert.equal(remoteHas(remotePath, OWNED), true, 'the session returns to the remote tree')
+  assert.equal(await hasMirror(b, OWNED), true)
+  assert.equal((await b.git.dirtyLines()).length, 0, 'the uploaded copy is committed, not left untracked')
+  assert.equal((await a.engine.pull()).ok, true)
+  assert.equal(await hasMirror(a, OWNED), true, 'the peer receives the explicitly re-uploaded session')
 })

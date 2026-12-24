@@ -7,7 +7,7 @@
 
 # dsh-session-sync
 
-Current version `0.4.6` ([Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro), the Settings GUI fork based on PerryLink's `dsh-session-sync` 0.3.19).
+Current version `0.4.7` ([Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro), the Settings GUI fork based on PerryLink's `dsh-session-sync` 0.3.19).
 
 **Mirror your session store into a git repository you control — sync across devices, keep both sides on conflict, never lose a turn.**
 
@@ -66,8 +66,8 @@ This fork is released independently from [Nemoin2784/dsh-session-sync-pro](https
    ```sh
    # git channel (latest main; equivalent to git+https://github.com/Nemoin2784/dsh-session-sync-pro.git)
    dsh plugin --profile web add github:Nemoin2784/dsh-session-sync-pro
-    # tarball channel: download dsh-session-sync-0.4.6.tgz from this repository's GitHub Release
-    dsh plugin --profile web add ./dsh-session-sync-0.4.6.tgz
+    # tarball channel: download dsh-session-sync-0.4.7.tgz from this repository's GitHub Release
+    dsh plugin --profile web add ./dsh-session-sync-0.4.7.tgz
    ```
 
    No build step — `index.mjs`, `client.js`, and `lib/` are the shipped artifacts.
