@@ -288,3 +288,45 @@ test('mirrorSessionRoot skips only the paths the deletion probe reports ("remote
   const second = await mirrorSessionRoot({ sessionRoot, repoDir, mirrorDir: 'sessions' })
   assert.deepEqual(second.deleted, ['s1/new.jsonl'])
 })
+
+// 镜像维护提交会整批移除文件来重建快照；它们不是“用户删除了会话”的证据。
+// 仍然存活在本机的会话必须能从这类清理后的空树重新上传，否则一次清空/迁移
+// 就会把设备上所有旧会话永久挡在远端之外。
+test('snapshot maintenance commits do not turn surviving local sessions into remote deletions', { skip: !GIT_OK && 'git binary not available' }, async (t) => {
+  const maintenance = [
+    'chore(sync): clear current cloud snapshot',
+    'chore(sync): clear local mirror snapshot',
+    'session-sync: pre-compact snapshot',
+    'dsh-session-sync: local checkpoint before pull',
+    'dsh-session-sync: local checkpoint before pull (encrypted)',
+  ]
+  for (const [index, message] of maintenance.entries()) {
+    await t.test(message, async (t) => {
+      const { remotePath, a, b } = await setupPair(t)
+      const content = `surviving-lines-${index}\n`
+      await writeSession(a.sessionRoot, OWNED, content)
+      const first = await a.engine.push()
+      assert.equal(first.ok, true, `initial push failed: ${first.error}`)
+      assert.equal(first.mirrored, 1)
+      assert.equal((await b.engine.pull()).ok, true)
+      assert.equal(await readLocal(b, OWNED), content, 'B still has the live local session')
+
+      // Maintenance rebuilds B's mirror without that entry and publishes the
+      // rebuilt tree directly. No session was deleted by a sync push.
+      await fs.rm(path.join(b.repoDir, 'sessions', ...OWNED.split('/')))
+      assert.ok(await b.git.commitAll(message), 'maintenance commit is created')
+      await b.git.push()
+      assert.equal(remoteHas(remotePath, OWNED), false, 'the maintained snapshot omits the entry')
+
+      const push = await b.engine.push()
+      assert.equal(push.ok, true, `push after maintenance failed: ${push.error}`)
+      assert.equal(push.resurrectSkipped ?? 0, 0, 'maintenance is not a deletion record')
+      assert.equal(push.mirrored, 1, 'the surviving local session is uploaded again')
+      assert.equal(remoteHas(remotePath, OWNED), true, 'the session returns to the remote tree')
+      assert.equal(await hasMirror(b, OWNED), true)
+      assert.equal(await readLocal(b, OWNED), content, 'the local session is untouched')
+      assert.equal((await a.engine.pull()).ok, true)
+      assert.equal(await readLocal(a, OWNED), content, 'A receives the surviving session unchanged')
+    })
+  }
+})
