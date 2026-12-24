@@ -135,15 +135,24 @@ export interface Config {
    */
   importMode?: 'all' | 'non-archived'
   /**
-   * 工作区同步范围（默认 'all'）：'all' 保持原有行为，全部工作区都参与上行与导入；
-   * 'selected' 只让 `workspacePaths` 中的工作区参与，未选工作区的会话不上行、
-   * 不导入，远端与本机已有内容也不会被删除。策略按设备保存在本机配置。
+   * 上传范围（默认 'all'）：'all' 允许全部工作区上行；'selected' 只上传
+   * `workspacePaths` 中的工作区。它不限制拉取：会话下拉始终是全部云端工作区
+   * 减去本机 `workspaceExcludedPaths`，文件下拉由 `deliverablesPullMode` 独立控制。
+   * 未上传或未接收不会删除远端与本机已有内容。策略按设备保存在本机配置。
    */
   workspaceSyncMode?: 'all' | 'selected'
   /** `workspaceSyncMode: 'selected'` 时选择的工作区本机绝对路径；至少一项。 */
   workspacePaths?: string[]
+  /** 本机不上传、不接收且不自动创建的工作区路径（优先于所有上传/下拉范围）。只在列表移除本机勾选；不会推送删除或影响其他设备。 */
+  workspaceExcludedPaths?: string[]
   /** 图形设置页的四步配置引导是否已完成（仅影响界面进度，不影响同步能力）。 */
   workbenchSetupComplete?: boolean
+  /** 是否在电脑间同步工作区普通文件（默认 false；上传按上传范围/停用名单，接收始终按独立文件下拉范围；敏感文件与依赖目录不镜像，不删除本机真实工作区文件）。 */
+  syncDeliverables?: boolean
+  /** 普通文件的下拉范围（独立于上传范围与远端会话）：all 默认，所有允许的云端工作区（本机停用除外）；selected 仅 deliverablesPullPaths；inherit 只是旧配置别名，按 all 处理。 */
+  deliverablesPullMode?: 'inherit' | 'all' | 'selected'
+  /** deliverablesPullMode: 'selected' 时下拉普通文件的工作区绝对路径。 */
+  deliverablesPullPaths?: string[]
   /**
    * fork 保留窗口（天；默认 0 = 关闭）。> 0 时每次推送前删除超过窗口的
    * **已提交** fork 文件；未提交的 fork 永远留给人工。删除的字节留在镜像
@@ -240,6 +249,14 @@ export interface PullValue {
   groupsRepaired?: { supported: boolean, created: number, attached: number, skipped: number, failures: string[] }
   /** 因会话仍被宿主持有而保留的本机副本路径（#39；活会话日志绝不删除）。 */
   keptLive?: string[]
+  workspaceSkipped?: number
+  workspaceUnknown?: number
+  workspacePruneSkipped?: number
+  /** pull 时由云端会话/文件恢复并注册到宿主的缺失工作区数量。 */
+  workspacesCreated?: number
+  workspacesCreatedFromSessions?: number
+  workspacesCreatedFromDeliverables?: number
+  sessionsAttached?: number
   error?: string
   warnings?: string[]
 }
@@ -286,5 +303,36 @@ export interface PruneValue {
   failed?: string[]
   /** apply 时删后提交的提交 sha。 */
   committed?: string
+  error?: string
+}
+
+/** sync_forget 工具规范结果。 */
+export interface ForgetValue {
+  ok: boolean
+  /** workspace（默认）或 session（仅删除单个同步会话）。 */
+  kind?: 'workspace' | 'session'
+  /** false = 预演（默认）；true = 已写入同步墓碑、清理镜像并推送。 */
+  apply?: boolean
+  /** 用户给定的工作区键或目录名子串。 */
+  target?: string
+  /** 命中的镜像/本机会话目录键（完整目录名）。 */
+  matchedWorkspaceKeys?: string[]
+  /** 命中的会话 id（仅 id，不含目录前缀）。 */
+  matchedSessionIds?: string[]
+  /** 将被/已被清理的镜像路径（仅镜像内，不触及真实工作区交付文件）。 */
+  mirrorPaths?: string[]
+  /** 本机对应会话目录（键/会话 id）。 */
+  localSessionDirs?: string[]
+  /** apply 成功时墓碑已随推送到达远端。 */
+  pushed?: boolean
+  tombstoneFiles?: number
+  mirrorFilesRemoved?: number
+  /** 已移入 repo/.git 下本地隔离区的会话目录（键/会话 id）。 */
+  quarantined?: string[]
+  /** 仍被宿主使用而原样保留的活会话目录。 */
+  keptLive?: string[]
+  committed?: string
+  head?: string
+  warnings?: string[]
   error?: string
 }

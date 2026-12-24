@@ -107,6 +107,10 @@ test('workbench HTTP API: status, validation, masked remote, probe+complete, job
   assert.equal((await post({ action: 'save', patch: { workspacePaths: [path.join(ROOT, 'not-registered')] } })).status, 400)
   assert.equal((await post({ action: 'save', patch: { workspaceSyncMode: 'weird' } })).status, 400)
   assert.equal((await post({ action: 'save', patch: { branch: 'bad branch' } })).status, 400)
+  // Excluding every candidate is not a valid saved upload/download range.
+  assert.equal((await post({ action: 'save', patch: { workspaceSyncMode: 'all', workspaceExcludedPaths: [A, B] } })).status, 400)
+  assert.equal((await post({ action: 'save', patch: { workspaceSyncMode: 'selected', workspacePaths: [A], workspaceExcludedPaths: [A] } })).status, 400)
+  assert.equal((await post({ action: 'save', patch: { deliverablesPullMode: 'selected', deliverablesPullPaths: [A], workspaceExcludedPaths: [A] } })).status, 400)
   // Case-variant spelling is an alias only on case-insensitive Windows; on POSIX it is a different, unregistered path.
   const caseVariantInput = process.platform === 'win32' ? [A, A.toUpperCase(), B] : [A, B]
   assert.equal((await post({ action: 'save', patch: { workspacePaths: caseVariantInput } })).status, 200)

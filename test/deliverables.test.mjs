@@ -63,7 +63,7 @@ test('mirror is opt-in safe: selected workspace only, skips credentials/dependen
   assert.equal(exists(path.join(mirrorRoot, 'node_modules')), false)
   assert.equal(exists(path.join(mirrorRoot, '.git')), false)
   const manifest = JSON.parse(await fs.readFile(path.join(repoA, 'deliverables', key, '.workspace.json'), 'utf8'))
-  assert.deepEqual(manifest, { version: 1, name: 'ProjectA' })
+  assert.deepEqual(manifest, { version: 1, name: 'ProjectA', path: canonicalWorkspacePath(A, []) })
 
   // An unchanged second mirror is byte-idempotent and writes nothing.
   stats = await mirrorDeliverables(deps)

@@ -7,7 +7,7 @@
 
 # dsh-session-sync
 
-Current version `0.4.5` ([Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro), the Settings GUI fork based on PerryLink's `dsh-session-sync` 0.3.19).
+Current version `0.4.6` ([Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro), the Settings GUI fork based on PerryLink's `dsh-session-sync` 0.3.19).
 
 **Mirror your session store into a git repository you control — sync across devices, keep both sides on conflict, never lose a turn.**
 
@@ -66,8 +66,8 @@ This fork is released independently from [Nemoin2784/dsh-session-sync-pro](https
    ```sh
    # git channel (latest main; equivalent to git+https://github.com/Nemoin2784/dsh-session-sync-pro.git)
    dsh plugin --profile web add github:Nemoin2784/dsh-session-sync-pro
-    # tarball channel: download dsh-session-sync-0.4.5.tgz from this repository's GitHub Release
-    dsh plugin --profile web add ./dsh-session-sync-0.4.5.tgz
+    # tarball channel: download dsh-session-sync-0.4.6.tgz from this repository's GitHub Release
+    dsh plugin --profile web add ./dsh-session-sync-0.4.6.tgz
    ```
 
    No build step — `index.mjs`, `client.js`, and `lib/` are the shipped artifacts.
@@ -102,7 +102,7 @@ Open **DeepSeek Harness → Settings → Session Sync** in the profile where the
 
 1. **Connection** — review or edit the remote and branch; changes are written to this device's DSH profile and credentials remain masked.
 2. **Connectivity check** — run the read-only remote probe (it never commits or pushes).
-3. **Workspace scope** — keep **All workspaces** (the original default) or choose **Selected workspaces only** and tick workspaces from the live DSH list. Unselected sessions are neither uploaded nor imported, and existing remote or local sessions are not deleted.
+3. **Workspace scope** — independently control which workspaces this device may upload, which remote sessions and project files it may receive, and which workspaces are disabled locally. Upload defaults to **All workspaces**, or can be limited to chosen workspaces. Download covers every allowed cloud session and does not reject another device's sessions merely because their workspace is not selected for upload. A local exclusion affects only this device and leaves cloud data untouched; propagating removal to peers requires explicit `/sync forget <workspace> apply` or `sync_forget`.
 4. **Finish** — save progress and complete the four-step guide. The manual sync panel can then push local sessions, pull remote updates, or check repository status; `/sync`, the `sync_*` tools, and automatic modes keep using the same saved configuration.
 
 The GUI reads only configuration, sync metadata, and sanitized status — never conversation bodies.
@@ -115,7 +115,9 @@ The GUI reads only configuration, sync metadata, and sanitized status — never 
 - **`sync_status` / `sync_pull` / `sync_push` tools** — the same surface for the model, inside a turn.
 - **Append-only conflict resolution** — session logs are append-only; on any divergence the plugin keeps **both** sides (local version kept, remote version preserved as fork files) and never silently overwrites. Diverged sessions can also fork at the session level.
 - **Auto modes** — pull on start, push after every closed turn, and periodic pull, all configurable and all reversible.
-- **Guided settings GUI and workspace filtering** — four-step setup with live status, plus per-device selection of which workspaces participate in upload and import.
+- **Independent workspace scopes** — upload, session download, and project-file download are configured separately. Locally excluded workspaces are not uploaded, received, or recreated, and exclusions are never broadcast. On pull, cloud session and project locations are projected through `cwdMap`. A missing allowed workspace is created and registered at its explicit `cwdMap` destination, or otherwise in a new child of the user's `Documents` directory (normalized, never overwriting an existing directory, with a stable short hash when different sources share a name). Its sessions are then grouped there and its project files restored. Mappings for automatically created folders are kept only in local Git metadata and canonicalized back to the original workspace identity on later pushes, so they do not create a second cloud project. Filesystem roots, the home directory itself, hidden/application-state areas, protected credential locations and symlink escapes remain refused.
+- **Optional project-file sync** — with `syncDeliverables: true`, safe ordinary workspace files are mirrored for the upload scope. File download has its own scope independent of sessions and upload; divergent local files produce keep-both copies and are never overwritten.
+- **Guided settings GUI and workspace filtering** — four-step setup with live status, plus per-workspace upload, download, local exclusion, and explicit forget controls. Ordinary local exclusion and the cross-device tombstone workflow of `/sync forget` remain distinct.
 - **Confirmation-gated writes** — `pull`/`push` ask first (through `userQuestions` or `approval`); read-only surfaces never ask; with no answerer the operation fails closed.
 
 ```text
@@ -133,10 +135,12 @@ $DSH_HOME/sessions ──mirror──▶ commit ──push──▶ [sessions] �
 | `/sync pull` | | ✅ | Fetch + merge with keep-both semantics (local kept, remote preserved as forks); also restores mirrored sessions this device is missing, even when the remote has nothing new to merge |
 | `/sync push` | | ✅ | Mirror + commit + push; never force-pushes, reconciles and retries once on rejection |
 | `/sync prune` | | ✅ (with `--apply`) | List or delete old committed forks: `--older-than <days> [--apply]` (dry run by default; `--apply` confirms, deletes, and commits — the bytes stay recoverable from the mirror history) |
+| `/sync forget <workspace> [apply]` | | ✅ (with `apply`) | Explicitly forget a workspace: dry-run by default; apply writes merge-safe SHA-256-only tombstones, removes mirror copies and pushes. Peers quarantine their local session copies after pulling and later pushes cannot resurrect them. Live sessions stay untouched, ordinary workspace files are never deleted, and older git history or the local quarantine can still recover bytes — this is not forensic secure erase |
 | `sync_status` | ✅ | — | Same facts as `/sync status` for the model |
 | `sync_pull` | | ✅ | Model-callable pull |
 | `sync_push` | | ✅ | Model-callable push |
 | `sync_prune` | | ✅ (with `--apply`) | Model-callable fork prune (dry run by default) |
+| `sync_forget` | | ✅ (with `apply: true`) | Model-callable explicit workspace forget (dry run previews workspace, session and mirror matches) |
 
 ### Examples
 
@@ -155,12 +159,13 @@ These are the plugin's real entry points; install once, then call one.
 **Detailed example** — command `/sync help`:
 
 ```text
-sync: usage — /sync [status | pull | push | diff | prune | log | help]
+sync: usage — /sync [status | pull | push | diff | prune | forget <workspace> [apply] | log | help]
   status  show mirror state (default): branch, remote, ahead/behind, dirty, forks
   pull    fetch + merge remote changes (keep-both; confirms first)
   push    mirror + commit + push local changes (confirms first)
   diff    uncommitted changes + HEAD..remote stat (read-only)
   prune   list or delete fork files: --older-than <days> [--apply] (dry run without --apply)
+  forget  preview or forget a workspace on all devices: <name-or-key> [apply] (dry run without apply)
   log     last commits in the sync repository
 ```
 
@@ -194,11 +199,18 @@ Most-used keys:
 | `cwdMap` | `[]` | Restore-time cwd projection `[{from, to}]` (longest prefix wins; unmatched cross-platform cwds go read-only under `<sessionRoot>/--unmapped--`) |
 | `followSessionSymlinks` | `false` | Follow symbolic links whose realpath stays inside `sessionRoot` (Android/proot diagnostics) |
 | `importMode` | `all` | Pull-side import filter: `all` imports every mirror session; `non-archived` skips sessions flagged archived (sync up is always complete; unchecking re-imports the full list) |
+| `workspaceSyncMode` | `all` | **Upload scope**: `all` allows every allowed workspace (original behavior); `selected` uploads only workspaces in `workspacePaths`. It does not restrict session/file download or delete existing content of unselected workspaces |
+| `workspacePaths` | `[]` | Local absolute workspace paths allowed to upload when `workspaceSyncMode: selected` (at least one). Stored per device in this profile |
+| `workspaceExcludedPaths` | `[]` | Workspaces disabled locally: no upload, no session/file restore, no automatic creation. Local preference only; never broadcast or used to delete cloud data. Explicit `sync_forget` is the separate cross-device cleanup |
+| `workbenchSetupComplete` | `false` | Whether the four-step Settings guide was completed (persisted in the profile; UI progress only) |
+| `syncDeliverables` | `false` | Mirror safe ordinary workspace project files; skips symlinks, dependency directories, credential files and non-template `.env*`. Upload follows `workspaceSyncMode`; download follows the independent `deliverablesPullMode` |
+| `deliverablesPullMode` | `all` | Project-file download scope: `all` every allowed workspace (default); `selected` only `deliverablesPullPaths`; `inherit` is a legacy alias normalized to `all`, never inheriting a restricted upload scope |
+| `deliverablesPullPaths` | `[]` | Local absolute workspace paths allowed to restore project files when `deliverablesPullMode: selected` (at least one) |
 | `forkRetentionDays` | `0` | Fork retention window in days: `0` (default) keeps every fork; `N` prunes committed forks older than `N` days on each push (`30` is the monthly policy). Uncommitted forks are never touched; the bytes stay in the mirror history |
 | `confirmVia` | `auto` | Confirmation channel: `auto` (userQuestions first, then approval), `userQuestions`, `approval` |
 
 <details>
-<summary>Full configuration table (27 keys)</summary>
+<summary>Full configuration table (34 keys)</summary>
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -219,6 +231,13 @@ Most-used keys:
 | `cwdMap` | `[]` | Restore-time cwd projection `[{from, to}]` (longest prefix wins; unmatched cross-platform cwds go read-only under `<sessionRoot>/--unmapped--`) |
 | `followSessionSymlinks` | `false` | Follow symbolic links whose realpath stays inside `sessionRoot` (Android/proot diagnostics) |
 | `importMode` | `all` | Pull-side import filter: `all` imports every mirror session; `non-archived` skips sessions flagged archived (sync up is always complete; unchecking re-imports the full list) |
+| `workspaceSyncMode` | `all` | Upload scope: `all` every allowed workspace; `selected` only `workspacePaths`. Receive scopes are independent and not limited by this key |
+| `workspacePaths` | `[]` | Local absolute workspace paths allowed to upload when `selected` (at least one); must be registered or previously saved workspaces |
+| `workspaceExcludedPaths` | `[]` | Local absolute workspace paths disabled on this device (not uploaded, received, or recreated); stored locally only, never broadcast as tombstones or applied to existing cloud data |
+| `workbenchSetupComplete` | `false` | Four-step Settings guide completion (persisted in the profile; progress display only) |
+| `syncDeliverables` | `false` | Mirror safe ordinary project files (excluding symlinks, dependencies, credential files, non-template `.env*`, forks); upload follows `workspaceSyncMode`, restore follows the independent file scope |
+| `deliverablesPullMode` | `all` | Project-file download scope: `all` every allowed workspace (default); `selected` only `deliverablesPullPaths`; `inherit` is a legacy alias normalized to `all` and never inherits a restricted upload scope |
+| `deliverablesPullPaths` | `[]` | Local absolute workspace paths allowed to restore project files when `deliverablesPullMode: selected` (at least one) |
 | `forkRetentionDays` | `0` | Fork retention window in days: `0` (default) keeps every fork; `N` prunes committed forks older than `N` days on each push (`30` is the monthly policy). Uncommitted forks are never touched; the bytes stay in the mirror history |
 | `confirmVia` | `auto` | Confirmation channel: `auto` (userQuestions first, then approval), `userQuestions`, `approval` |
 | `graceMs` | `10000` | Grace period for git kills (ms) |

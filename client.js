@@ -106,6 +106,28 @@ window.__ModuleLoader__.load({
 .sswb-ws-title{font-size:12.5px;font-weight:600;line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sswb-ws-path{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:10.5px;line-height:1.5;color:var(--dsw-alias-label-secondary,#888);overflow-wrap:anywhere;margin-top:2px}
 .sswb-ws-count-badge{flex:0 0 auto;font-size:10.5px;white-space:nowrap;color:var(--dsw-alias-label-secondary,#888);background:rgba(128,128,128,.12);border-radius:99px;padding:1px 7px;line-height:1.6;margin-top:1px}
+.sswb-ws-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.sswb-ws.off{opacity:.62}
+.sswb-ws-action{font-size:11px!important;padding:1px 4px!important;white-space:nowrap}
+.sswb-link-btn.danger{color:var(--sswb-err)}
+.sswb-link-btn.danger:hover{background:rgba(224,82,82,.1)}
+.sswb-pull-panel{margin-top:12px;padding:12px 13px;border-radius:11px;border:1px solid rgba(128,128,128,.22);background:rgba(128,128,128,.035);display:grid;gap:11px}
+.sswb-pull-title{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sswb-pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:99px;font-size:10.5px;line-height:1.55;border:1px solid rgba(59,130,246,.35);color:#3b82f6;background:rgba(59,130,246,.08);white-space:nowrap}
+.sswb-pill.warn{color:var(--sswb-warn);border-color:rgba(217,140,26,.35);background:rgba(217,140,26,.08)}
+.sswb-pill.muted{color:var(--dsw-alias-label-secondary,#888);border-color:rgba(128,128,128,.28);background:rgba(128,128,128,.08)}
+.sswb-check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:7px;max-height:170px;overflow:auto;padding:1px}
+.sswb-check{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid rgba(128,128,128,.22);border-radius:9px;font-size:12px;cursor:pointer;min-width:0}
+.sswb-check input{flex:0 0 auto;width:14px;height:14px;margin:0;accent-color:var(--sswb-accent)}
+.sswb-check span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sswb-session-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.sswb-session-search{flex:1;min-width:190px!important}
+.sswb-session-select{flex:0 0 auto;width:auto;max-width:210px}
+.sswb-session-list{display:grid;gap:6px;max-height:270px;overflow:auto;padding:1px;scrollbar-width:thin}
+.sswb-session-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;border:1px solid rgba(128,128,128,.2);background:rgba(128,128,128,.025);min-width:0}
+.sswb-session-main{flex:1;min-width:0}
+.sswb-session-id{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:11px;line-height:1.5;overflow-wrap:anywhere;user-select:text}
+.sswb-session-where{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:4px}
 .sswb-note{display:flex;gap:8px;align-items:flex-start;margin-top:11px;padding:9px 11px;border-radius:9px;background:rgba(14,165,164,.065);border:1px solid rgba(14,165,164,.2);font-size:11.5px;line-height:1.65;color:var(--dsw-alias-label-secondary,#888)}
 .sswb-note svg{flex:0 0 auto;margin-top:2px;color:#0ea5a4}
 .sswb-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(128,128,128,.18)}
@@ -116,6 +138,8 @@ window.__ModuleLoader__.load({
 .sswb-btn.primary:hover{filter:brightness(1.08);background:linear-gradient(135deg,#3b82f6,#0e91c9)}
 .sswb-btn.soft{color:#fff;border-color:transparent;background:linear-gradient(135deg,#0ea5a4,#0f9685)}
 .sswb-btn.soft:hover{filter:brightness(1.08);background:linear-gradient(135deg,#0ea5a4,#0f9685)}
+.sswb-btn.danger{color:#fff;border-color:transparent;background:linear-gradient(135deg,#dc4c4c,#b93838)}
+.sswb-btn.danger:hover{filter:brightness(1.08);background:linear-gradient(135deg,#dc4c4c,#b93838)}
 .sswb-btn:disabled{opacity:.45;cursor:not-allowed;filter:none!important;box-shadow:none}
 .sswb-btn svg{flex:0 0 auto}
 .sswb-action-hint{font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);margin-top:8px}
@@ -144,6 +168,23 @@ window.__ModuleLoader__.load({
 .sswb-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-secondary,#888);padding:0 2px}
 .sswb-skeleton{height:112px;border-radius:14px;background:linear-gradient(90deg,rgba(128,128,128,.07),rgba(128,128,128,.14),rgba(128,128,128,.07));background-size:200% 100%;animation:sswb-sheen 1.5s ease infinite}
 @keyframes sswb-sheen{to{background-position:-200% 0}}
+.sswb-modal-backdrop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.58);backdrop-filter:blur(2px)}
+.sswb-modal{width:min(560px,100%);max-height:min(680px,calc(100vh - 40px));overflow:auto;border-radius:15px;padding:20px 22px;background:#202329;color:#f2f3f5;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 70px rgba(0,0,0,.45);font-size:13px;line-height:1.6}
+.sswb-modal h3{margin:0;font-size:16px;line-height:1.4;font-weight:650}
+.sswb-modal p{margin:8px 0 0;color:#b6bcc7;font-size:12.5px}
+.sswb-modal .sswb-job{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+.sswb-modal .sswb-job.done{background:rgba(31,157,107,.1);border-color:rgba(31,157,107,.35)}
+.sswb-modal .sswb-job.failed{background:rgba(224,82,82,.1);border-color:rgba(224,82,82,.35)}
+.sswb-modal .sswb-chip{background:rgba(255,255,255,.1);color:#c9ced8}
+.sswb-modal .sswb-warnings{color:#d2d5dc}
+.sswb-modal .sswb-muted{color:#aeb4bf}
+.sswb-modal .sswb-help{color:#b6bcc7}
+.sswb-modal .sswb-btn{color:#f2f3f5;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.06)}
+.sswb-modal .sswb-btn.danger{color:#fff;border-color:transparent;background:linear-gradient(135deg,#dc4c4c,#b93838)}
+.sswb-modal .sswb-btn.primary{color:#fff;border-color:transparent;background:linear-gradient(135deg,#3b82f6,#0e91c9)}
+.sswb-modal .sswb-link-btn{color:#8ab8ff}
+.sswb-modal .sswb-link-btn.danger{color:#ff8989}
+.sswb-modal-warn{padding:10px 12px;border-radius:9px;margin-top:12px;background:rgba(224,82,82,.1);border:1px solid rgba(224,82,82,.26);color:#ffc0c0;font-size:12px}
 @media (max-width:680px){.sswb{padding:0 14px 22px}.sswb-hero{padding:18px}.sswb-hero h2{font-size:18px}.sswb-card{padding:15px}.sswb-field-row{grid-template-columns:1fr}.sswb-segment{grid-template-columns:1fr}.sswb-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.sswb *{animation-duration:.001ms!important;transition-duration:.001ms!important}}
 `
@@ -222,6 +263,9 @@ window.__ModuleLoader__.load({
         autoFiles: c.syncDeliverables === true,
         mode: c.workspaceSyncMode || 'all',
         paths: Array.isArray(c.workspacePaths) ? c.workspacePaths.slice() : [],
+        excluded: Array.isArray(c.workspaceExcludedPaths) ? c.workspaceExcludedPaths.slice() : [],
+        pullMode: c.deliverablesPullMode === 'selected' ? 'selected' : 'all',
+        pullPaths: Array.isArray(c.deliverablesPullPaths) ? c.deliverablesPullPaths.slice() : [],
       }
     }
 
@@ -236,7 +280,10 @@ window.__ModuleLoader__.load({
         importMode: d.importMode,
         syncDeliverables: d.autoFiles === true,
         workspaceSyncMode: d.mode,
-        workspacePaths: d.mode === 'selected' ? d.paths.slice() : d.paths.slice(),
+        workspacePaths: d.paths.slice(),
+        workspaceExcludedPaths: d.excluded.slice(),
+        deliverablesPullMode: d.pullMode === 'selected' ? 'selected' : 'all',
+        deliverablesPullPaths: d.pullPaths.slice(),
       }
     }
 
@@ -246,10 +293,25 @@ window.__ModuleLoader__.load({
       if (!d.gitBin.trim()) return '请填写 Git 可执行文件路径'
       if (!isAbsoluteLocal(d.repoDir.trim())) return '同步仓库目录必须是本机绝对路径'
       if (d.mode === 'selected') {
-        const known = new Set(state.workspaces.map(w => pathKey(w.path)))
-        for (const p of state.config.workspacePaths || []) known.add(pathKey(p))
+        const forgottenKeys = new Set(state.workspaces.filter(w => w.forgotten).map(w => pathKey(w.path)))
+        const known = new Set(state.workspaces.filter(w => !w.forgotten).map(w => pathKey(w.path)))
+        for (const p of state.config.workspacePaths || []) {
+          if (!forgottenKeys.has(pathKey(p))) known.add(pathKey(p))
+        }
         const valid = d.paths.filter(p => known.has(pathKey(p)))
         if (valid.length === 0) return '当前为「仅所选工作区」，请至少保留一个有勾选的工作区'
+      } else {
+        const excluded = new Set(d.excluded.map(pathKey))
+        const uploadable = state.workspaces.filter(w => !w.forgotten && !excluded.has(pathKey(w.path)))
+        if (state.workspaces.length > 0 && uploadable.length === 0) {
+          return '当前同步范围排除了全部工作区，请至少保留一个允许上传的工作区'
+        }
+      }
+      if (d.pullMode === 'selected') {
+        const excluded = new Set(d.excluded.map(pathKey))
+        const known = new Set(state.workspaces.filter(w => !w.forgotten && !excluded.has(pathKey(w.path))).map(w => pathKey(w.path)))
+        const valid = d.pullPaths.filter(p => known.has(pathKey(p)))
+        if (valid.length === 0) return '当前为「仅所选工作区」的文件下拉范围，请至少勾选一个工作区'
       }
       return ''
     }
@@ -268,7 +330,8 @@ window.__ModuleLoader__.load({
     }
 
     function opTitle(op) {
-      return op === 'push' ? '推送到远端' : op === 'pull' ? '从远端拉取' : '检查仓库状态'
+      return op === 'push' ? '推送到远端' : op === 'pull' ? '从远端拉取'
+        : op === 'forgetWorkspace' ? '停用工作区同步并清理其他设备' : op === 'forgetSession' ? '彻底删除单个会话的同步' : '检查仓库状态'
     }
 
     function summaryChips(job) {
@@ -316,11 +379,22 @@ window.__ModuleLoader__.load({
         if (r.workspaceSkipped) add('范围外未导入', r.workspaceSkipped)
         if (r.workspacePruneSkipped) add('范围外删除保留', r.workspacePruneSkipped)
         if (r.workspaceUnknown) add('归属不明已跳过', r.workspaceUnknown)
+        if (r.workspacesCreated) add('自动新建工作区', r.workspacesCreated)
+        if (r.sessionsAttached) add('恢复并分组会话', r.sessionsAttached)
         if (r.deliverablesRestored) add('恢复工作区文件', r.deliverablesRestored)
         if (r.deliverablesForks) add('文件冲突副本', r.deliverablesForks)
         if (r.deliverablesMergedForks) add('保留远端文件副本', r.deliverablesMergedForks)
         if (r.deliverablesUnchanged) add('文件已是最新', r.deliverablesUnchanged)
         if (r.deliverablesUnsafe) add('不安全工作区已跳过', r.deliverablesUnsafe)
+      }
+      if (job.op === 'forgetWorkspace' || job.op === 'forgetSession') {
+        add(job.op === 'forgetSession' ? '匹配会话' : '匹配镜像目录', job.op === 'forgetSession' ? (r.matchedSessionIds || []).length : (r.matchedWorkspacesCount ?? 0))
+        add('墓碑', r.tombstoneFiles)
+        add('清理镜像文件', r.mirrorFilesRemoved)
+        add('本地隔离会话', r.quarantinedCount)
+        if ((r.keptLive || []).length) add('活跃未清理', r.keptLive.length)
+        if (r.apply === true) chips.push(r.pushed ? '墓碑已推送' : '墓碑未推送')
+        if (r.head) add('提交', r.head)
       }
       return chips
     }
@@ -339,6 +413,10 @@ window.__ModuleLoader__.load({
         const dest = r.remote ? `到 ${r.remote}` : '到远端'
         return `已推送${dest}${r.mirrored ? `，本次写入 ${r.mirrored} 个会话镜像文件` : ''}${r.deliverablesMirrored ? `、${r.deliverablesMirrored} 个工作区文件` : ''}`
       }
+      if (job.op === 'forgetWorkspace' || job.op === 'forgetSession') {
+        if (r.apply !== true) return r.kind === 'session' ? '仅预演：尚未删除任何同步记录' : '仅预演：尚未停用或推送任何工作区'
+        return r.kind === 'session' ? '墓碑已推送；其他设备下次同步时会清理该会话' : '工作区已从同步范围移除；墓碑已推送，其他设备会停止该工作区同步'
+      }
       if (r.pulled || r.merged) {
         return `拉取完成${r.restored ? `，已恢复 ${r.restored} 个会话文件` : ''}${r.deliverablesRestored ? `、${r.deliverablesRestored} 个工作区文件` : ''}${r.diverged ? `；${r.diverged} 处内容分叉已保留双方` : ''}`
       }
@@ -355,6 +433,9 @@ window.__ModuleLoader__.load({
       const [probe, setProbe] = useState(null)
       const [refreshing, setRefreshing] = useState(false)
       const [starting, setStarting] = useState('')
+      const [confirming, setConfirming] = useState(null)
+      const [sessionQuery, setSessionQuery] = useState('')
+      const [sessionWhere, setSessionWhere] = useState('all')
       const draftRef = useRef(null)
       const dirtyRef = useRef(false)
       const stateRef = useRef(null)
@@ -432,14 +513,30 @@ window.__ModuleLoader__.load({
       const baseline = buildPatch(draftFromConfig(config))
       const dirty = JSON.stringify(buildPatch(draft)) !== JSON.stringify(baseline)
       const savedGitDiffers = draft.gitBin.trim() !== config.gitBin
+      const knownWorkspaces = state.workspaces
+      const registeredKeys = new Set(knownWorkspaces.map(w => pathKey(w.path)))
+      const forgottenKeys = new Set(knownWorkspaces.filter(w => w.forgotten).map(w => pathKey(w.path)))
+      const activeWorkspaces = knownWorkspaces.filter(w => !w.forgotten)
+      const excludedKeys = new Set(draft.excluded.map(pathKey))
+      const orphanPaths = draft.mode === 'selected' ? draft.paths.filter(p => !registeredKeys.has(pathKey(p))) : []
+      const excludedOrphanPaths = draft.excluded.filter(p => !registeredKeys.has(pathKey(p)))
+      const selectedKeys = new Set(draft.paths.map(pathKey))
+      const effectiveUpload = draft.mode === 'all'
+        ? activeWorkspaces.filter(w => !excludedKeys.has(pathKey(w.path))).length
+        : draft.paths.filter(p => !excludedKeys.has(pathKey(p)) && !forgottenKeys.has(pathKey(p))).length
+      const pullCandidates = activeWorkspaces.filter(w => !excludedKeys.has(pathKey(w.path)))
+      const pullCandidateKeys = new Set(pullCandidates.map(w => pathKey(w.path)))
+      const effectivePullCount = draft.pullMode === 'selected'
+        ? draft.pullPaths.filter(p => pullCandidateKeys.has(pathKey(p))).length
+        : pullCandidates.length
       const validation = validateDraft(draft, state)
       const basicDone = draft.remote.trim().length > 0 && /^[A-Za-z0-9._/-]+$/.test(draft.branch.trim()) && draft.gitBin.trim().length > 0 && isAbsoluteLocal(draft.repoDir.trim())
-      const scopeDone = draft.mode === 'all' || draft.paths.length > 0
+      const scopeDone = effectiveUpload > 0 || (draft.mode === 'all' && knownWorkspaces.length === 0)
       const probeValid = !!(probe && probe.kind === 'ok' && probe.token && probe.signature === draft.remote.trim() + '\n' + draft.branch.trim() && !savedGitDiffers)
       const progressDone = state.setupComplete === true || probeValid
       const steps = [
         { title: '连接参数', desc: basicDone ? `分支 ${draft.branch.trim()}` : '填写远端仓库、分支与 Git 路径', done: basicDone },
-        { title: '同步范围', desc: scopeDone ? (draft.mode === 'all' ? '全部工作区' : `仅所选 ${draft.paths.length} 个工作区`) : '至少选择一个工作区', done: scopeDone },
+        { title: '同步范围', desc: scopeDone ? (draft.mode === 'all' ? `允许上传 ${effectiveUpload} 个工作区${excludedKeys.size > 0 ? `（本机停用 ${excludedKeys.size} 个）` : ''}` : `仅所选 ${effectiveUpload} 个工作区`) : '至少选择一个允许上传的工作区', done: scopeDone },
         { title: '连接检测', desc: state.setupComplete ? '配置已通过引导确认' : probeValid ? `已连通 · ${probe.latencyMs} ms` : '检测远端是否可访问', done: progressDone },
         { title: '完成配置', desc: state.setupComplete ? '自动同步与工具按配置工作' : '保存并结束配置引导', done: state.setupComplete === true },
       ]
@@ -468,8 +565,10 @@ window.__ModuleLoader__.load({
         setNotice(null)
         dirtyRef.current = true
         if (mode === 'selected') {
-          const registered = state.workspaces.map(w => w.path)
-          const existing = draft.paths.length > 0 ? draft.paths : registered
+          const registered = state.workspaces.filter(w => !w.forgotten).map(w => w.path)
+          const forgotten = new Set(state.workspaces.filter(w => w.forgotten).map(w => pathKey(w.path)))
+          const remaining = draft.paths.filter(p => !forgotten.has(pathKey(p)))
+          const existing = remaining.length > 0 ? remaining : registered
           setDraft(prev => Object.assign({}, prev, { mode, paths: existing.length > 0 ? existing : registered }))
         } else {
           setDraft(prev => Object.assign({}, prev, { mode }))
@@ -492,7 +591,43 @@ window.__ModuleLoader__.load({
       const chooseAll = (all) => {
         dirtyRef.current = true
         setNotice(null)
-        setDraft(prev => Object.assign({}, prev, { paths: all ? state.workspaces.map(w => w.path) : [] }))
+        setDraft(prev => Object.assign({}, prev, { paths: all ? state.workspaces.filter(w => !w.forgotten).map(w => w.path) : [] }))
+      }
+
+      const toggleExcluded = (workspacePath) => {
+        const k = pathKey(workspacePath)
+        dirtyRef.current = true
+        setNotice(null)
+        setDraft(prev => {
+          const excluded = prev.excluded.slice()
+          const index = excluded.findIndex(p => pathKey(p) === k)
+          if (index >= 0) excluded.splice(index, 1)
+          else excluded.push(workspacePath)
+          return Object.assign({}, prev, { excluded })
+        })
+      }
+
+      const togglePullPath = (workspacePath) => {
+        const k = pathKey(workspacePath)
+        dirtyRef.current = true
+        setNotice(null)
+        setDraft(prev => {
+          const pullPaths = prev.pullPaths.slice()
+          const index = pullPaths.findIndex(p => pathKey(p) === k)
+          if (index >= 0) pullPaths.splice(index, 1)
+          else pullPaths.push(workspacePath)
+          return Object.assign({}, prev, { pullPaths })
+        })
+      }
+
+      const chooseAllPull = (all) => {
+        const excluded = new Set(draft.excluded.map(pathKey))
+        dirtyRef.current = true
+        setNotice(null)
+        setDraft(prev => ({
+          ...prev,
+          pullPaths: all ? state.workspaces.filter(w => !w.forgotten && !excluded.has(pathKey(w.path))).map(w => w.path) : [],
+        }))
       }
 
       const runProbe = async () => {
@@ -550,13 +685,13 @@ window.__ModuleLoader__.load({
         } finally { setSaving('') }
       }
 
-      const startJob = async (op) => {
+      const startJob = async (op, args = {}) => {
         if (starting || jobRunning) return
         if (dirty) { setNotice({ kind: 'error', text: '有尚未保存的修改。同步操作使用已保存的配置，请先保存或刷新放弃修改。' }); return }
         setStarting(op)
         setNotice(null)
         try {
-          const result = await action('start', { op })
+          const result = await action('start', Object.assign({ op }, args))
           if (!result.ok) throw new Error(result.error || '无法启动同步操作')
           if (result.job) setState(prev => Object.assign({}, prev, { job: result.job }))
         } catch (error) {
@@ -564,11 +699,24 @@ window.__ModuleLoader__.load({
         } finally { setStarting('') }
       }
 
-      const knownWorkspaces = state.workspaces
-      const registeredKeys = new Set(knownWorkspaces.map(w => pathKey(w.path)))
-      const orphanPaths = draft.mode === 'selected' ? draft.paths.filter(p => !registeredKeys.has(pathKey(p))) : []
-      const selectedKeys = new Set(draft.paths.map(pathKey))
-      const selectedCount = draft.mode === 'all' ? knownWorkspaces.length : draft.paths.length
+      const beginForget = (op, target, label) => {
+        if (starting || jobRunning) return
+        if (dirty) {
+          setNotice({ kind: 'error', text: '有尚未保存的修改。请先保存或恢复已保存配置，再进行彻底清理。' })
+          return
+        }
+        const entry = { op, target, label }
+        setConfirming(entry)
+        void startJob(op, { target, apply: false })
+      }
+
+      const confirmForget = async () => {
+        if (!confirming) return
+        const entry = confirming
+        await startJob(entry.op, { target: entry.target, apply: true })
+        setConfirming(null)
+      }
+
       const noticeTone = notice ? (notice.kind === 'ok' ? 'ok' : notice.kind === 'error' ? 'error' : 'info') : ''
       const job = state.job
       const chips = job && job.result ? summaryChips(job) : []
@@ -617,19 +765,19 @@ window.__ModuleLoader__.load({
               h('span', { className: 'sswb-track', 'aria-hidden': 'true' }),
               h('span', null,
                 h('span', { className: 'sswb-switch-title', style: { display: 'block' } }, '每轮对话结束后自动推送'),
-                h('span', { className: 'sswb-switch-desc', style: { display: 'block' } }, '保留原插件的 autoPushOnTurnEnd；推送范围遵循上面的工作区选择。'))),
+                h('span', { className: 'sswb-switch-desc', style: { display: 'block' } }, '保留原插件的 autoPushOnTurnEnd；只上传上传范围允许且未在本机停用的工作区。'))),
             h('label', { className: 'sswb-switch' },
               h('input', { type: 'checkbox', checked: draft.autoPull === true, onChange: (e) => updateDraft({ autoPull: e.target.checked }) }),
               h('span', { className: 'sswb-track', 'aria-hidden': 'true' }),
               h('span', null,
                 h('span', { className: 'sswb-switch-title', style: { display: 'block' } }, '启动 DSH 时自动拉取'),
-                h('span', { className: 'sswb-switch-desc', style: { display: 'block' } }, '保留 autoPullOnStart；启动时只导入所选工作区的会话。'))),
+                h('span', { className: 'sswb-switch-desc', style: { display: 'block' } }, '保留 autoPullOnStart；接收远端全部允许工作区的会话，不受上传勾选限制。'))),
             h('label', { className: 'sswb-switch' },
               h('input', { type: 'checkbox', checked: draft.autoFiles === true, onChange: (e) => updateDraft({ autoFiles: e.target.checked }) }),
               h('span', { className: 'sswb-track', 'aria-hidden': 'true' }),
               h('span', null,
                 h('span', { className: 'sswb-switch-title', style: { display: 'block' } }, '同时同步所选工作区的文件'),
-                h('span', { className: 'sswb-switch-desc', style: { display: 'block' } }, '可选（默认关闭）：镜像所选工作区的普通项目文件，自动跳过 .git、依赖目录、符号链接和凭据；拉取不覆盖或删除本地不同内容，冲突时另存副本。')))), 
+                h('span', { className: 'sswb-switch-desc', style: { display: 'block' } }, '可选（默认关闭）：上传上传范围内的普通项目文件，自动跳过 .git、依赖目录、符号链接和凭据；下载范围在下方独立设置；冲突时保留双方，不覆盖本地不同内容。')))),
           h('div', { className: 'sswb-field', style: { maxWidth: '420px' } },
             h('label', { className: 'sswb-label', htmlFor: 'sswb-import-mode' }, h('span', null, '拉取后的导入策略')),
             h('select', { id: 'sswb-import-mode', className: 'sswb-input', value: draft.importMode, onChange: (e) => updateDraft({ importMode: e.target.value }) },
@@ -651,32 +799,53 @@ window.__ModuleLoader__.load({
       const scopeCard = h('section', { className: 'sswb-card', 'aria-labelledby': 'sswb-h-scope' },
         h('div', { className: 'sswb-card-head' },
           h('div', null,
-            h('h3', { className: 'sswb-card-title', id: 'sswb-h-scope' }, h('span', { className: 'sswb-step-index' }, '2'), '工作区同步范围'),
-            h('p', { className: 'sswb-card-sub' }, '选择这台电脑上哪些工作区的会话参与上传与导入；策略按设备保存。'))),
+            h('h3', { className: 'sswb-card-title', id: 'sswb-h-scope' }, h('span', { className: 'sswb-step-index' }, '2'), '上传范围（只限制上传）'),
+            h('p', { className: 'sswb-card-sub' }, '只决定这台电脑哪些工作区可以向外推送；不会限制你能从远端接收哪些工作区的数据。'))),
         h('div', { className: 'sswb-segment', role: 'group', 'aria-label': '工作区同步范围' },
           h('button', { type: 'button', className: 'sswb-seg-btn' + (draft.mode === 'all' ? ' on' : ''), 'aria-pressed': draft.mode === 'all', onClick: () => selectMode('all') },
             h('span', { className: 'sswb-radio', 'aria-hidden': 'true' }),
-            h('span', null, h('span', { className: 'sswb-seg-title', style: { display: 'block' } }, '全部工作区'), h('span', { className: 'sswb-seg-desc', style: { display: 'block' } }, '当前与以后新建的工作区都参与同步'))),
+            h('span', null, h('span', { className: 'sswb-seg-title', style: { display: 'block' } }, '全部允许的工作区'), h('span', { className: 'sswb-seg-desc', style: { display: 'block' } }, '当前与以后新建的工作区都可上传，本机停用的除外'))),
           h('button', { type: 'button', className: 'sswb-seg-btn' + (draft.mode === 'selected' ? ' on' : ''), 'aria-pressed': draft.mode === 'selected', onClick: () => selectMode('selected') },
             h('span', { className: 'sswb-radio', 'aria-hidden': 'true' }),
-            h('span', null, h('span', { className: 'sswb-seg-title', style: { display: 'block' } }, '仅所选工作区'), h('span', { className: 'sswb-seg-desc', style: { display: 'block' } }, '只同步勾选的工作区，适合隔离私人或临时项目')))),
+            h('span', null, h('span', { className: 'sswb-seg-title', style: { display: 'block' } }, '仅上传所选工作区'), h('span', { className: 'sswb-seg-desc', style: { display: 'block' } }, '只上传勾选的工作区，适合隔离私人或临时项目')))),
         draft.mode === 'selected'
           ? h('div', { className: 'sswb-ws-tools' },
-              h('span', { className: 'sswb-ws-count' }, '已选 ', h('strong', null, String(selectedCount)), ` / ${knownWorkspaces.length + orphanPaths.length} 个工作区`),
+              h('span', { className: 'sswb-ws-count' }, '允许上传 ', h('strong', null, String(effectiveUpload)), ` / ${activeWorkspaces.length + orphanPaths.length} 个工作区`),
               h('span', null,
                 h('button', { type: 'button', className: 'sswb-link-btn', onClick: () => chooseAll(true), disabled: knownWorkspaces.length === 0 }, '全选当前工作区'),
                 h('button', { type: 'button', className: 'sswb-link-btn', onClick: () => chooseAll(false) }, '清空')))
-          : h('div', { className: 'sswb-ws-tools' }, h('span', { className: 'sswb-ws-count' }, 'DSH 当前共 ', h('strong', null, String(knownWorkspaces.length)), ' 个工作区，全部纳入同步范围')),
+          : h('div', { className: 'sswb-ws-tools' }, h('span', { className: 'sswb-ws-count' }, '当前允许上传 ', h('strong', null, String(effectiveUpload)), ` / ${activeWorkspaces.length} 个工作区；本机已停用 ${excludedKeys.size} 个`)),
         h('div', { className: 'sswb-ws-grid' },
           ...knownWorkspaces.map((w) => {
             const k = pathKey(w.path)
-            const checked = draft.mode === 'all' ? true : selectedKeys.has(k)
-            return h('label', { key: w.id || w.path, className: 'sswb-ws' + (checked ? ' on' : '') + (draft.mode === 'all' ? ' disabled' : '') },
-              h('input', { type: 'checkbox', checked, disabled: draft.mode === 'all', onChange: () => toggleWorkspace(w.path), 'aria-label': `同步工作区 ${w.title || w.path}` }),
+            const isExcluded = excludedKeys.has(k)
+            const isOff = isExcluded || w.forgotten === true
+            const checked = !isOff && (draft.mode === 'all' ? true : selectedKeys.has(k))
+            const actionLocked = !!saving || probing
+            return h('div', { key: w.id || w.path, className: 'sswb-ws' + (checked ? ' on' : '') + (draft.mode === 'all' || w.forgotten ? ' disabled' : '') + (isOff ? ' off' : '') },
+              h('input', { type: 'checkbox', checked, disabled: draft.mode === 'all' || w.forgotten === true || isExcluded, onChange: () => toggleWorkspace(w.path), 'aria-label': `允许上传工作区 ${w.title || w.path}` }),
               h('span', { className: 'sswb-ws-body' },
                 h('span', { className: 'sswb-ws-title', style: { display: 'block' }, title: w.title || w.path }, w.title || w.path),
                 w.title && w.title !== w.path ? h('span', { className: 'sswb-ws-path', style: { display: 'block' }, title: w.path }, w.path) : null),
-              h('span', { className: 'sswb-ws-count-badge' }, `${w.sessionCount} 个会话`))
+              h('div', { className: 'sswb-ws-side' },
+                h('span', { className: 'sswb-ws-count-badge' }, w.forgotten ? '已彻底清理' : isExcluded ? '本机已停用' : `${w.sessionCount} 个会话`),
+                w.forgotten
+                  ? h('span', { className: 'sswb-muted', style: { fontSize: '10.5px' } }, '同步令牌已移除')
+                  : h('span', { style: { display: 'flex', gap: '2px', flexWrap: 'wrap', justifyContent: 'flex-end' } },
+                      h('button', { type: 'button', className: 'sswb-link-btn sswb-ws-action', disabled: actionLocked, title: isExcluded ? '恢复此工作区在本机的上传与接收；不会自动影响远端' : '只在这台电脑停止上传和接收此工作区；不推送墓碑，不影响其他设备', onClick: () => toggleExcluded(w.path) }, isExcluded ? '恢复本机同步' : '本机停用'),
+                      h('button', { type: 'button', className: 'sswb-link-btn danger sswb-ws-action', disabled: actionLocked, title: '先预演影响，确认后写墓碑并推送，让其他设备也清理此工作区', onClick: () => beginForget('forgetWorkspace', w.key || w.path, w.title || w.path) }, '彻底清理…'))))
+          }),
+          ...excludedOrphanPaths.map((p) => {
+            const k = pathKey(p)
+            const actionLocked = !!saving || probing
+            return h('div', { key: 'excluded:' + k, className: 'sswb-ws off' },
+              h('input', { type: 'checkbox', checked: false, disabled: true, 'aria-label': `历史路径已本机停用 ${p}` }),
+              h('span', { className: 'sswb-ws-body' },
+                h('span', { className: 'sswb-ws-title', style: { display: 'block' } }, '历史路径（本机已停用）'),
+                h('span', { className: 'sswb-ws-path', style: { display: 'block' } }, p)),
+              h('div', { className: 'sswb-ws-side' },
+                h('span', { className: 'sswb-ws-count-badge' }, '本机已停用'),
+                h('button', { type: 'button', className: 'sswb-link-btn sswb-ws-action', disabled: actionLocked, onClick: () => toggleExcluded(p) }, '恢复本机同步')))
           }),
           ...orphanPaths.map((p) => h('label', { key: 'orphan:' + pathKey(p), className: 'sswb-ws on' },
             h('input', { type: 'checkbox', checked: true, onChange: () => toggleWorkspace(p), 'aria-label': `同步历史路径 ${p}` }),
@@ -688,16 +857,130 @@ window.__ModuleLoader__.load({
             ? h('p', { className: 'sswb-help', style: { padding: '10px 2px' } }, 'DSH 目前没有已注册的工作区。可以先使用「全部工作区」，创建新工作区后会自动纳入。')
             : null),
         draft.mode === 'selected' && draft.paths.length === 0
-          ? h('p', { className: 'sswb-help', style: { color: 'var(--sswb-warn)', marginTop: '8px' } }, '还没有勾选任何工作区。筛选模式下不会上传或导入会话；至少选择一个才能完成配置。')
+          ? h('p', { className: 'sswb-help', style: { color: 'var(--sswb-warn)', marginTop: '8px' } }, '还没有勾选任何工作区。筛选模式下不会上传；至少选择一个才能保存此上传范围。')
+          : effectiveUpload === 0
+            ? h('p', { className: 'sswb-help', style: { color: 'var(--sswb-warn)', marginTop: '8px' } }, '当前没有任何允许上传的工作区：只会接收远端数据，不会向外推送本地会话。')
           : null,
         h('div', { className: 'sswb-note' },
           icon('info', 14),
           h('span', null,
-            h('strong', { style: { display: 'block', color: 'inherit', fontWeight: 600 } }, '筛选是双向且保守的'),
-            '未选工作区的会话不上传，也不会在拉取时新导入；远端镜像、本机已有会话都不会被删除。归属不明或跨设备未映射的会话在筛选模式下跳过，不会猜测归属。')))
-      const scopeDescription = draft.mode === 'all'
-        ? `全部工作区（${knownWorkspaces.length} 个）`
-        : `仅所选工作区（${draft.paths.length} 个）`
+            h('strong', { style: { display: 'block', color: 'inherit', fontWeight: 600 } }, '上传与下载相互独立'),
+            '未勾选或已在本机停用的工作区不会上传；但它们不妨碍你接收远端其他设备上传的会话。下载默认覆盖全部允许的工作区，缺失的工作区会自动创建并将会话分组。停用仅影响本机；「彻底清理」才会推送墓碑，让其他设备也移除对应同步副本。')))
+      const pullCard = h('section', { className: 'sswb-card', 'aria-labelledby': 'sswb-h-pull' },
+        h('div', { className: 'sswb-card-head' },
+          h('div', null,
+            h('h3', { className: 'sswb-card-title', id: 'sswb-h-pull' }, h('span', { className: 'sswb-step-index' }, icon('cloudDown', 13)), '下载与接收范围（独立于上传）'),
+            h('p', { className: 'sswb-card-sub' }, '决定这台电脑从远端接收哪些工作区数据；上传勾选不会限制这里的接收范围。'))),
+        h('div', { className: 'sswb-pull-panel' },
+          h('div', null,
+            h('div', { className: 'sswb-pull-title' }, '远端会话 ', h('span', { className: 'sswb-pill' }, '接收全部允许的工作区')),
+            h('p', { className: 'sswb-help' }, `本机允许接收 ${pullCandidates.length} 个工作区的远端会话。其他设备上传的会话即使来自你未勾选上传的工作区，也会被拉取、自动创建缺失的工作区并分组；本机停用或已彻底清理的工作区除外。`)),
+          h('div', { style: { borderTop: '1px dashed rgba(128,128,128,.24)', paddingTop: '11px' } },
+            h('div', { className: 'sswb-pull-title', style: { marginBottom: '8px' } }, '工作区文件 ', h('span', { className: 'sswb-pill' + (draft.autoFiles ? '' : ' warn') }, draft.autoFiles ? `将拉取 ${effectivePullCount} 个工作区` : '文件同步总开关未开启')),
+            h('div', { className: 'sswb-segment', role: 'group', 'aria-label': '文件下载范围', style: { marginBottom: '9px' } },
+              h('button', { type: 'button', className: 'sswb-seg-btn' + (draft.pullMode !== 'selected' ? ' on' : ''), 'aria-pressed': draft.pullMode !== 'selected', onClick: () => updateDraft({ pullMode: 'all' }) },
+                h('span', { className: 'sswb-radio', 'aria-hidden': 'true' }),
+                h('span', null, h('span', { className: 'sswb-seg-title', style: { display: 'block' } }, '全部允许的工作区'), h('span', { className: 'sswb-seg-desc', style: { display: 'block' } }, '下载远端所有可用工作区文件，本机停用的除外'))),
+              h('button', { type: 'button', className: 'sswb-seg-btn' + (draft.pullMode === 'selected' ? ' on' : ''), 'aria-pressed': draft.pullMode === 'selected', onClick: () => updateDraft({ pullMode: 'selected', ...(effectivePullCount === 0 ? { pullPaths: pullCandidates.map(w => w.path) } : {}) }) },
+                h('span', { className: 'sswb-radio', 'aria-hidden': 'true' }),
+                h('span', null, h('span', { className: 'sswb-seg-title', style: { display: 'block' } }, '仅所选工作区的文件'), h('span', { className: 'sswb-seg-desc', style: { display: 'block' } }, '只下载勾选工作区的文件；会话仍按上方全部接收')))),
+            draft.pullMode === 'selected'
+              ? h(React.Fragment, null,
+                  h('div', { className: 'sswb-ws-tools' },
+                    h('span', { className: 'sswb-ws-count' }, '文件下载 ', h('strong', null, String(effectivePullCount)), ` / ${pullCandidates.length} 个工作区`),
+                    h('span', null,
+                      h('button', { type: 'button', className: 'sswb-link-btn', onClick: () => chooseAllPull(true), disabled: pullCandidates.length === 0 }, '全选允许的工作区'),
+                      h('button', { type: 'button', className: 'sswb-link-btn', onClick: () => chooseAllPull(false) }, '清空'))),
+                  h('div', { className: 'sswb-check-grid' },
+                    ...pullCandidates.map(w => {
+                      const k = pathKey(w.path)
+                      const checked = draft.pullPaths.some(p => pathKey(p) === k)
+                      return h('label', { key: w.id || w.path, className: 'sswb-check' },
+                        h('input', { type: 'checkbox', checked, onChange: () => togglePullPath(w.path), 'aria-label': `下载工作区文件 ${w.title || w.path}` }),
+                        h('span', { title: w.path }, w.title || w.path))
+                    }),
+                    pullCandidates.length === 0 ? h('p', { className: 'sswb-help' }, '没有允许接收的工作区；可先恢复本机停用的工作区。') : null))
+              : null,
+            h('p', { className: 'sswb-help', style: { marginTop: '8px' } }, draft.autoFiles ? '文件下载是独立范围；它不会改变上面上传勾选，也不会缩窄远端会话的接收。' : '文件同步总开关「同时同步所选工作区的文件」在上方默认关闭；此处可预先设置文件接收范围，开启总开关后生效。'))))
+
+      const managedSessions = Array.isArray(state.managedSessions) ? state.managedSessions : []
+      const workspaceByKey = new Map(knownWorkspaces.map(w => [w.key, w]))
+      const keyLabel = (key) => {
+        const hit = workspaceByKey.get(key)
+        return hit ? (hit.title || hit.path) : String(key || '').replace(/^--|--$/g, '') || '未知工作区'
+      }
+      const managedKeys = [...new Set(managedSessions.flatMap(s => Array.isArray(s.workspaceKeys) ? s.workspaceKeys : []))]
+      const sessionFilterKeys = [...new Set([...activeWorkspaces.map(w => w.key), ...managedKeys])].filter(Boolean)
+      const sessionNeedle = sessionQuery.trim().toLowerCase()
+      const filteredSessions = managedSessions.filter(s => {
+        const keys = Array.isArray(s.workspaceKeys) ? s.workspaceKeys : []
+        if (sessionWhere !== 'all' && !keys.includes(sessionWhere)) return false
+        if (!sessionNeedle) return true
+        return s.id.toLowerCase().includes(sessionNeedle) || keys.some(k => k.toLowerCase().includes(sessionNeedle) || keyLabel(k).toLowerCase().includes(sessionNeedle))
+      })
+      const displayedSessions = filteredSessions.slice(0, 200)
+      const sessionActionLocked = !!saving || probing || jobRunning || !!starting
+      const sessionsCard = h('section', { className: 'sswb-card', 'aria-labelledby': 'sswb-h-sessions' },
+        h('div', { className: 'sswb-card-head' },
+          h('div', null,
+            h('h3', { className: 'sswb-card-title', id: 'sswb-h-sessions' }, h('span', { className: 'sswb-step-index' }, icon('lock', 13)), '会话清理与单会话删除'),
+            h('p', { className: 'sswb-card-sub' }, '管理镜像与本机中已同步的单个会话。这里只列出会话标识与位置，不读取或展示消息正文。'))),
+        h('div', { className: 'sswb-session-tools' },
+          h('input', { type: 'search', className: 'sswb-input sswb-session-search', value: sessionQuery, placeholder: '搜索会话 ID 或工作区名称', 'aria-label': '搜索已同步会话', onChange: e => setSessionQuery(e.target.value) }),
+          h('select', { className: 'sswb-input sswb-session-select', value: sessionWhere, 'aria-label': '按工作区筛选会话', onChange: e => setSessionWhere(e.target.value) },
+            h('option', { value: 'all' }, '全部工作区'),
+            ...sessionFilterKeys.map(k => h('option', { key: k, value: k }, keyLabel(k))))),
+        managedSessions.length === 0
+          ? h('p', { className: 'sswb-help' }, '当前还没有可管理的已同步会话。推送后会在这里出现。')
+          : displayedSessions.length === 0
+            ? h('p', { className: 'sswb-help' }, '没有匹配的会话，请调整搜索词或工作区筛选。')
+            : h('div', { className: 'sswb-session-list' },
+                ...displayedSessions.map(s => h('div', { key: s.id, className: 'sswb-session-row' },
+                  h('div', { className: 'sswb-session-main' },
+                    h('div', { className: 'sswb-session-id' }, s.id),
+                    h('div', { className: 'sswb-session-where' },
+                      s.tombstoned ? h('span', { className: 'sswb-pill muted' }, '已标记清理') : null,
+                      s.inMirror ? h('span', { className: 'sswb-pill' }, '远端镜像') : null,
+                      s.local ? h('span', { className: 'sswb-pill muted' }, '本机') : null,
+                      ...(s.workspaceKeys || []).map(k => h('span', { key: k, className: 'sswb-pill muted', title: k }, keyLabel(k))))),
+                  s.tombstoned
+                    ? h('span', { className: 'sswb-muted', style: { fontSize: '11px', whiteSpace: 'nowrap' } }, '墓碑已存在')
+                    : h('button', { type: 'button', className: 'sswb-link-btn danger sswb-ws-action', disabled: sessionActionLocked, title: '先预演影响，确认后在本机与所有同步设备彻底清理此会话', onClick: () => beginForget('forgetSession', s.id, s.id) }, '删除同步…')))),
+        h('div', { className: 'sswb-ws-tools', style: { marginTop: '9px', marginBottom: 0 } },
+          h('span', { className: 'sswb-ws-count' }, `共 ${managedSessions.length} 个会话，当前匹配 ${filteredSessions.length} 个`, filteredSessions.length > displayedSessions.length ? `（显示前 ${displayedSessions.length} 个，请搜索缩小范围）` : '')),
+        h('p', { className: 'sswb-help', style: { marginTop: '7px' } }, '删除单个会话会写入并推送墓碑：其他设备下次同步时清理该会话，本机副本移入隔离区，仍在运行的活跃会话不会被强行改写。删除前会先自动预演影响，预演不会改动任何数据。'))
+
+      const previewJob = confirming && job && job.op === confirming.op && job.target === confirming.target.slice(0, 512) && job.state === 'done' && job.result ? job : null
+      const previewReady = !!(previewJob && previewJob.result.ok === true && previewJob.result.apply === false && !starting && !jobRunning)
+      const previewChips = previewJob && previewJob.result ? summaryChips(previewJob) : []
+      const previewWarnings = previewJob && previewJob.result && Array.isArray(previewJob.result.warnings) ? previewJob.result.warnings : []
+      const forgetModal = confirming
+        ? h('div', { className: 'sswb-modal-backdrop', onClick: e => { if (e.target === e.currentTarget && !jobRunning && !starting) setConfirming(null) } },
+            h('div', { className: 'sswb-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sswb-forget-title' },
+              h('div', { style: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' } },
+                h('div', null,
+                  h('h3', { id: 'sswb-forget-title' }, confirming.op === 'forgetSession' ? '彻底删除单个会话的同步？' : '彻底清理这个工作区的同步数据？'),
+                  h('p', { style: { marginTop: '4px', wordBreak: 'break-word' } }, confirming.op === 'forgetSession' ? `会话：${confirming.label}` : `工作区：${confirming.label}`)),
+                h('button', { type: 'button', className: 'sswb-link-btn', 'aria-label': '关闭', disabled: !!starting || jobRunning, onClick: () => setConfirming(null) }, icon('x', 17))),
+              h('div', { className: 'sswb-modal-warn' },
+                confirming.op === 'forgetSession'
+                  ? '确认后会写入单会话删除墓碑并尝试推送到远端。其他设备下次同步时会清理该会话；本机副本会移入隔离区，仍在运行的活跃会话会保留到关闭后。'
+                  : '确认后会写入工作区删除墓碑并尝试推送到远端。其他设备下次同步时会清理该工作区的会话镜像与文件同步副本；本机该工作区的会话副本会移入隔离区，但磁盘上的真实项目文件不会被删除。'),
+              previewJob
+                ? h('div', { className: 'sswb-job ' + (previewJob.result.ok ? 'done' : 'failed'), role: 'status', style: { marginTop: '12px' } },
+                    h('div', { className: 'sswb-job-head' }, h('span', null, '影响预演'), h('span', { className: 'sswb-muted' }, `耗时 ${elapsed(previewJob.durationMs !== undefined ? previewJob.durationMs : previewJob.elapsedMs)}`)),
+                    h('div', { style: { marginTop: '6px', fontSize: '12.5px' } }, summaryLead(previewJob)),
+                    previewChips.length > 0 ? h('div', { className: 'sswb-chips' }, previewChips.map((c, i) => h('span', { key: i, className: 'sswb-chip' }, c))) : null,
+                    previewWarnings.length > 0 ? h('ul', { className: 'sswb-warnings' }, previewWarnings.map((w, i) => h('li', { key: i }, w))) : null)
+                : h('p', { role: 'status' }, starting === confirming.op || jobRunning ? '正在预演影响，不会删除或推送任何数据…' : notice && notice.kind === 'error' ? `预演未能启动：${notice.text}` : '正在等待影响预演结果…'),
+              h('p', { style: { marginTop: '10px', fontSize: '12px' } }, previewReady ? '预演完成，尚未改动任何数据。请确认上面的影响，再决定是否执行彻底清理。' : '只有预演成功并点击下方红色确认按钮后，才会真正清理并推送墓碑。'),
+              h('div', { className: 'sswb-actions' },
+                h('button', { type: 'button', className: 'sswb-btn', disabled: !!starting || jobRunning, onClick: () => setConfirming(null) }, '取消'),
+                h('span', { className: 'sswb-actions-spacer' }),
+                h('button', { type: 'button', className: 'sswb-btn danger', disabled: !previewReady || !!starting || jobRunning, onClick: confirmForget },
+                  icon(starting === confirming.op ? 'refresh' : 'warn', 14), starting === confirming.op ? '正在确认执行…' : confirming.op === 'forgetSession' ? '确认删除会话同步' : '确认清理并通知其他设备'))))
+        : null
+      const scopeDescription = `允许上传 ${effectiveUpload} 个工作区，允许接收 ${pullCandidates.length} 个工作区的会话，允许下拉 ${effectivePullCount} 个工作区的文件`
       return h('div', { className: 'sswb' },
         h('div', { className: 'sswb-hero' },
           h('div', { className: 'sswb-logo' }, icon('arrow', 25)),
@@ -709,7 +992,7 @@ window.__ModuleLoader__.load({
               state.setupComplete
                 ? h('span', { className: 'sswb-tag ok' }, icon('check', 11), '配置已完成')
                 : h('span', { className: 'sswb-tag info' }, `引导进行中 · ${doneCount}/4`),
-              h('span', { className: 'sswb-tag accent' }, icon('shield', 11), draft.mode === 'all' ? '全部工作区' : `仅所选 ${draft.paths.length} 个工作区`)))),
+              h('span', { className: 'sswb-tag accent' }, icon('shield', 11), draft.mode === 'all' ? `上传允许的 ${effectiveUpload} 个工作区` : `仅上传所选 ${effectiveUpload} 个工作区`)))),
         loadError ? h('div', { className: 'sswb-banner warn', role: 'status' }, icon('warn', 15), h('span', null, `与服务通信暂时中断：${loadError}。当前显示上次读取的状态。`)) : null,
         h('section', { className: 'sswb-card', 'aria-label': '配置进度' },
           h('div', { className: 'sswb-progress-top' },
@@ -725,6 +1008,8 @@ window.__ModuleLoader__.load({
         notice ? h('div', { className: 'sswb-banner ' + noticeTone, role: notice.kind === 'error' ? 'alert' : 'status' }, icon(notice.kind === 'ok' ? 'check' : notice.kind === 'error' ? 'warn' : 'info', 15), h('span', null, notice.text)) : null,
         connectionCard,
         scopeCard,
+        pullCard,
+        sessionsCard,
         h('section', { className: 'sswb-card', 'aria-label': '保存配置' },
           h('div', { className: 'sswb-card-head', style: { marginBottom: dirty ? '0' : undefined } },
             h('div', null,
@@ -755,9 +1040,9 @@ window.__ModuleLoader__.load({
               h('h3', { className: 'sswb-card-title', id: 'sswb-h-console' }, h('span', { className: 'sswb-step-index' }, icon('arrow', 13)), '同步控制台'),
               h('p', { className: 'sswb-card-sub' }, state.setupComplete ? '使用已保存的配置手动同步；原插件的 /sync 命令、sync_* 工具和自动模式仍然可用。' : '控制台使用已保存的配置，无需等待引导完成即可操作；/sync 命令、sync_* 工具和自动模式保持原样。'))),
           h('div', { className: 'sswb-sync-actions' },
-            h('button', { type: 'button', className: 'sswb-btn soft', onClick: () => startJob('push'), disabled: controlsLocked || !!starting, title: dirty ? '请先保存修改' : jobRunning ? '已有同步任务在运行' : '把本地所选工作区的新会话推送到远端' },
+            h('button', { type: 'button', className: 'sswb-btn soft', onClick: () => startJob('push'), disabled: controlsLocked || !!starting, title: dirty ? '请先保存修改' : jobRunning ? '已有同步任务在运行' : '把上传范围内允许的工作区的会话推送到远端' },
               icon(starting === 'push' ? 'refresh' : 'cloudUp', 15), '推送本地会话'),
-            h('button', { type: 'button', className: 'sswb-btn primary', onClick: () => startJob('pull'), disabled: controlsLocked || !!starting, title: dirty ? '请先保存修改' : jobRunning ? '已有同步任务在运行' : '从远端拉取并只导入所选工作区' },
+            h('button', { type: 'button', className: 'sswb-btn primary', onClick: () => startJob('pull'), disabled: controlsLocked || !!starting, title: dirty ? '请先保存修改' : jobRunning ? '已有同步任务在运行' : '从远端拉取并导入所有允许的工作区，按文件范围恢复文件' },
               icon(starting === 'pull' ? 'refresh' : 'cloudDown', 15), '拉取远端更新'),
             h('button', { type: 'button', className: 'sswb-btn', onClick: () => startJob('status'), disabled: controlsLocked || !!starting, title: dirty ? '请先保存修改' : '生成本地快照并读取仓库状态' },
               icon(starting === 'status' ? 'refresh' : 'activity', 15), '检查仓库状态')),
@@ -786,8 +1071,9 @@ window.__ModuleLoader__.load({
             h('div', { className: 'sswb-meta-item' }, h('div', { className: 'sswb-meta-label' }, '当前设备标识'), h('div', { className: 'sswb-meta-value' }, state.meta.deviceShort || '尚未生成'))),
           state.meta.lastError ? h('div', { className: 'sswb-banner warn', style: { marginTop: '10px' } }, icon('warn', 15), h('span', null, `插件记录的上次同步错误：${state.meta.lastError}`)) : null),
         h('div', { className: 'sswb-footer' },
-            h('span', null, `图形控制台 ${state.workbenchVersion || '1.1.0'} · 本地增强包，沿用 dsh-session-sync ${config.backend || 'git'} 引擎`),
-          h('span', null, '配置与同步数据保存在本机；界面不会读取会话正文。')))
+            h('span', null, `图形控制台 ${state.workbenchVersion || '1.2.0'} · 本地增强包，沿用 dsh-session-sync ${config.backend || 'git'} 引擎`),
+          h('span', null, '配置与同步数据保存在本机；界面不会读取会话正文。')),
+        forgetModal)
     }
 
     return {

@@ -7,7 +7,7 @@
 
 # dsh-session-sync
 
-Versão atual `0.4.5`.
+Versão atual `0.4.6`.
 
 **Transforme seu armazenamento de sessões em um repositório git que você controla — sincronize entre dispositivos, mantenha os dois lados em qualquer conflito e nunca perca um turno.**
 
@@ -68,7 +68,7 @@ O `dsh-session-sync` espelha o armazenamento de sessões do DSH (`$DSH_HOME/sess
    # canal git deste fork (main; fixe um tag ou use o tarball verificado em produção; git+https://github.com/Nemoin2784/dsh-session-sync-pro.git)
    dsh plugin --profile web add github:Nemoin2784/dsh-session-sync-pro
    # canal tarball: baixe o Release verificado de Nemoin2784/dsh-session-sync-pro
-    dsh plugin --profile web add ./dsh-session-sync-0.4.5.tgz
+    dsh plugin --profile web add ./dsh-session-sync-0.4.6.tgz
    ```
 
    Sem etapa de build: `index.mjs` e `lib/` são os artefatos enviados.
@@ -105,6 +105,8 @@ O `dsh-session-sync` transforma o armazenamento de sessões em um espelho git ve
 - **Ferramentas `sync_status` / `sync_pull` / `sync_push`** — a mesma superfície para o modelo, dentro de um turno.
 - **Resolução de conflitos append-only** — os registros de sessão são append-only; diante de qualquer divergência o plugin mantém **os dois** lados (a versão local é mantida, a remota é preservada como arquivos fork) e nunca sobrescreve em silêncio. Sessões divergentes também podem bifurcar no nível da sessão.
 - **Modos automáticos** — pull ao iniciar, push após cada turno fechado e pull periódico, tudo configurável e reversível.
+- **Escopos de trabalho independentes** — `workspaceSyncMode`/`workspacePaths` limitam apenas o envio; o download de sessões cobre todos os espaços permitidos, exceto `workspaceExcludedPaths` (exclusão local: não envia, não recebe e não recria; não é um tombstone para outros dispositivos). `syncDeliverables` ativa arquivos comuns de projeto e `deliverablesPullMode`/`deliverablesPullPaths` escolhem separadamente os espaços que podem recebê-los (`inherit` é alias legado de `all`).
+- **Criação automática ao receber** — sessões e projetos recebidos são projetados por `cwdMap`. Um espaço permitido ausente é criado e registrado no destino explícito de `cwdMap` ou, sem mapeamento, numa nova pasta dentro de `Documents` do usuário (normalizada, sem sobrescrever pastas existentes e com hash curto estável quando origens diferentes têm o mesmo nome). As sessões são agrupadas ali e os arquivos restaurados. Mapeamentos de pastas criadas automaticamente ficam somente nos metadados Git locais e são canonicalizados de volta à identidade original nos envios seguintes, sem criar um segundo projeto na nuvem. Raízes do sistema, o próprio home, áreas ocultas ou de estado do DSH, locais de credenciais e escapes por symlink continuam recusados.
 - **Escritas com porta de confirmação** — `pull`/`push` perguntam primeiro (via `userQuestions` ou `approval`); superfícies somente leitura nunca perguntam; sem respondedor a operação falha fechada.
 
 ```text

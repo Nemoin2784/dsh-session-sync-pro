@@ -1,5 +1,40 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **Independent download selection**: `deliverablesPullMode` (`all` by default, `selected`, with `inherit` kept as an alias of `all`) and `deliverablesPullPaths` choose which workspaces may restore project files on pull. Session download no longer follows the upload workspace selection; it covers every cloud session except workspaces excluded on this device. `syncDeliverables` opts into mirroring and restoring ordinary project files, with the same path/size/secret safeguards as before.
+- **Per-device workspace exclusion**: `workspaceExcludedPaths` keeps a workspace out of upload, download and automatic provisioning on this device only. It is a local preference, not a deletion signal; `/sync forget ... apply` and `sync_forget` remain the explicit, cross-device tombstone workflow. The Settings GUI exposes the per-workspace controls.
+- **Automatic workspace provisioning on pull**: remote sessions and deliverable manifests carry their canonical project location, so pulling on another device can recreate missing workspaces, attach their sessions and restore their files. Explicit `cwdMap` destinations are honored; without a mapping, cross-device paths are projected into a new normalized child of the local `Documents` directory, never into a remote-named location. Same-named/different-origin and existing-folder collisions use deterministic hashed folder names. `workspaceDefaultRoot` and explicit `autoCreateRoots` remain injectable for embedding/tests.
+- **Stable identity after auto-creation**: the reverse mappings from an auto-created local folder to the canonical remote project are kept under local Git metadata, not committed. A single pull feeds them straight into session/file restore, and later pushes canonicalize both sessions and deliverables back to the original project so another device does not see a duplicate workspace. Manual mappings continue to take precedence; malformed manual mappings fail loudly at config load, and stale automatic entries are ignored.
+
+### Fixed
+
+- **Workbench pull permission display** now uses the independent session download scope instead of the upload selection, so “all” mode reports the correct allowed-workspace count.
+- **Canonical restore paths and local scope checks**: the workbench pull gate now uses the full session restore scope instead of the upload selector. Provisioning validates registry paths, real mapped destinations and home/Documents containment (including Windows aliases), refuses symlinked parents when creating/registering, and handles the same path coming from session and file discovery only once.
+- **Automatically provisioned folders are never treated as new projects**: restore and mirroring use effective explicit+automatic mappings, including during encrypted pulls; a file-only remote project with a canonical manifest path can create its workspace, and a pull is not reported successful with silently missing workspace statistics.
+- **File-only provisioning on another device** now reads the canonical source path stored in each deliverable manifest. A remote project with files but no sessions is created at its mapped location instead of being skipped as unmapped.
+- **Provisioning results** from the encrypted backend now report the same workspace and attachment counts as the git backend.
+
+### Security
+
+- **Guarded automatic directory creation**: cloud-provided session metadata and project manifests are untrusted input. Empty, relative, hidden configuration locations, credential/application-state paths, filesystem roots and paths escaping through symlinks are refused before `mkdir`; mapped destinations are checked after canonicalization so short Windows temp aliases cannot bypass the gate. Restore now delegates mapped directory creation to the same centralized, scope-aware guard; session placeholders remain a fixed child of the local session root.
+- **Mapped-path and exclusion boundaries**: `cwdMap` roots containing `.` or `..` are rejected at configuration load, and untrusted session cwd values with traversal segments are projected read-only into `--unmapped--` instead of selecting a directory. Workspace exclusion compares both lexical and resolved paths, so Windows short aliases, case variants and symlinked spellings cannot bypass the local exclusion preference.
+- **Deliverable mirror integrity**: mirror writes are confined to real directories inside the deliverables root and refuse symlink ancestors or file targets, so a crafted or interrupted mirror cannot redirect writes into unrelated local files. The canonical project path is recorded in every manifest for cross-device provisioning.
+- **Forgotten workspaces stay forgotten**: workspace tombstones normalize case on Windows, remain compatible with legacy uppercase markers, and are also discovered when a workspace exists only in the file mirror. The encrypted backend does not act on unauthenticated plaintext tombstone markers; explicit forget remains refused there until authenticated transport is available.
+
+## [0.4.6] - 2026-12-21
+
+### Added
+
+- **Explicit workspace forget (`/sync forget <workspace> [apply]`, `sync_forget`)**: dry-run by default; an applied forget writes deterministic, hashed tombstones that travel over git, removes the workspace's session copies from the mirror and pushes without force-pushing. Peers that merge the tombstones quarantine their local copies on pull and never resurrect them on later pushes. Active (live) host sessions are left untouched; covered idle host copies move to `repoDir/.git/dsh-session-sync-quarantine/<stamp-if-any>/` so they stay locally recoverable. Ordinary workspace deliverables are never removed. The encrypted backend refuses explicit forget until authenticated tombstone transport is implemented, and reports that no change was made.
+- **Tombstone tests**: real-Git two-device integration coverage for dry-run, remote deletion, local quarantine, deliverable preservation, peer propagation and anti-resurrection, plus unit coverage for deterministic merge-safe hashed markers and live-session protection.
+
+### Notes
+
+- Forget removes current mirror state and covered local session copies; it does not rewrite git history, so older commits and backups can still contain earlier session bytes. It is a synced removal, not a forensic secure-erase guarantee.
+
 ## [0.4.5] - 2026-12-21
 
 ### Fixed

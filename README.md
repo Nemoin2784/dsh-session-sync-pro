@@ -7,7 +7,7 @@
 
 # dsh-session-sync
 
-当前版本 `0.4.5`（[Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro) 图形界面分支，基于 PerryLink 的 `dsh-session-sync` 0.3.19）。
+当前版本 `0.4.6`（[Nemoin2784/dsh-session-sync-pro](https://github.com/Nemoin2784/dsh-session-sync-pro) 图形界面分支，基于 PerryLink 的 `dsh-session-sync` 0.3.19）。
 
 **把会话存储镜像成你自己控制的 git 仓库——跨设备同步，冲突两边都留，绝不丢一轮。**
 
@@ -76,8 +76,8 @@
    ```sh
    # git 通道（最新 main；等价于 git+https://github.com/Nemoin2784/dsh-session-sync-pro.git）
    dsh plugin --profile web add github:Nemoin2784/dsh-session-sync-pro
-    # tarball 通道：下载本仓库 GitHub Release 的 dsh-session-sync-0.4.5.tgz
-    dsh plugin --profile web add ./dsh-session-sync-0.4.5.tgz
+    # tarball 通道：下载本仓库 GitHub Release 的 dsh-session-sync-0.4.6.tgz
+    dsh plugin --profile web add ./dsh-session-sync-0.4.6.tgz
    ```
 
    无构建步骤——`index.mjs`、`client.js` 与 `lib/` 即发布产物。
@@ -112,7 +112,7 @@
 
 1. **连接参数**：查看或修改远端地址与分支；配置写入当前 DSH profile，凭据只显示打码值。
 2. **连接检测**：点击「检测连接」进行只读探测，确认远端分支可访问；检测通过后才能完成配置。
-3. **工作区同步范围**：选择「全部工作区」（默认，保持原行为）或「仅所选工作区」，从当前 DSH 工作区列表逐项勾选并保存。未选工作区的会话不会上传或导入，也不会删除远端与本机已有会话。
+3. **工作区同步范围**：分别控制这台电脑允许上传哪些工作区、接收哪些远端会话/项目文件，以及哪些工作区在本机停用。上传默认「全部工作区」，也可选「仅所选工作区」；下载默认覆盖全部云端会话（本机停用的除外），不会因为某工作区未勾选上传就拒绝其他设备送来的内容。停用只在当前设备生效，不删除云端数据；要让其他设备也移除对应同步副本，需显式使用 `/sync forget <工作区> apply` 或 `sync_forget`。
 4. **完成配置**：保存进度并点击「完成配置」，进度显示 4/4。之后可在「同步控制台」手动推送本机会话、拉取远端更新或检查仓库状态，也可继续使用原来的 `/sync`、`sync_*` 工具与自动模式。
 
 界面只读取配置、同步元数据与脱敏状态，不读取或展示会话正文；连接检测不会提交或推送。
@@ -125,7 +125,9 @@
 - **`sync_status` / `sync_pull` / `sync_push` 工具** —— 在轮次内为模型提供同样的能力。
 - **append-only 冲突裁决** —— 会话日志是 append-only；任何分歧都会**两边都保留**（本地版本保留、远端版本留存为 fork 文件），绝不静默覆盖。分歧的会话还可在会话层面 fork。
 - **自动模式** —— 启动时拉取、每个关闭轮次后推送、周期拉取，全部可配置且可逆。
-- **图形配置与工作区筛选** —— DSH 设置内完成分步引导、查看真实连接/同步状态，并可按工作区选择参与同步的范围。
+- **按工作区独立选择** —— 上传范围、会话接收范围、普通文件接收范围分别配置；本机停用的工作区不回传、不接收、不自动创建，也不会向其他设备广播。下拉时，云端会话和项目文件按 `cwdMap` 映射到本机位置；缺失的允许工作区会自动创建并注册：有显式 `cwdMap` 时使用其映射目标，否则统一新建在用户目录的 `Documents` 下（先规范化，不覆盖已有目录，同名不同来源用稳定短哈希区分）。随后会话归入该工作区并恢复项目文件；自动创建的文件夹映射只保存在本机仓库的 Git 元数据中，再次上传时归一到原来的工作区身份，不会变成第二个云端项目。文件系统根、用户目录本身、隐藏/应用状态区域、受保护凭据位置以及经 symlink 逃逸的路径仍会拒绝。
+- **可选普通文件同步** —— `syncDeliverables: true` 时，在上传范围内同步安全的工作区项目文件；文件接收范围独立于会话与上传范围，冲突仍保留双方副本，不覆盖本地文件。
+- **图形配置与工作区筛选** —— DSH 设置内完成分步引导、查看真实连接/同步状态，并可按工作区配置上传、接收、停用与彻底清理；`/sync forget` 的授权语义与普通“本机停用”保持区分。
 - **写操作走确认门** —— `pull`/`push` 会先询问（经 `userQuestions` 或 `approval`）；只读界面从不询问；没有回答者时操作失败关闭。
 
 ```text
@@ -143,10 +145,12 @@ $DSH_HOME/sessions ──镜像──▶ 提交 ──推送──▶ [sessions]
 | `/sync pull` | | ✅ | fetch + 合并（两边保留语义；本地保留、远端留存为 fork），并把镜像里本机缺失的会话补回（即使远端无新提交） |
 | `/sync push` | | ✅ | 镜像 + 提交 + 推送；绝不强推，被拒时拉取调和后重试一次 |
 | `/sync prune` | | ✅（`--apply` 时） | 列出或删除已提交的旧 fork：`--older-than <days> [--apply]`（默认预演；`--apply` 需确认，删除后提交，字节仍可从镜像历史恢复） |
+| `/sync forget <工作区> [apply]` | | ✅（`apply` 时） | 显式遗忘一个工作区：默认预演；应用后写入仅含 SHA-256 的可合并墓碑、删除镜像副本并推送；各设备拉取后隔离该工作区本机会话副本且后续推送不会复活。活会话原样保留，普通工作区文件不删除；旧 git 历史和本地隔离副本仍可恢复，不是取证级擦除 |
 | `sync_status` | ✅ | — | 为模型提供 `/sync status` 同样的信息 |
 | `sync_pull` | | ✅ | 模型可调用的拉取 |
 | `sync_push` | | ✅ | 模型可调用的推送 |
 | `sync_prune` | | ✅（`--apply` 时） | 模型可调用的 fork 清理（默认预演） |
+| `sync_forget` | | ✅（`apply: true` 时） | 模型可调用的显式工作区遗忘（默认只预演工作区与会话/镜像路径） |
 
 ### 示例
 
@@ -155,12 +159,13 @@ $DSH_HOME/sessions ──镜像──▶ 提交 ──推送──▶ [sessions]
 **详细示例** —— 命令 `/sync help`：
 
 ```text
-sync: usage — /sync [status | pull | push | diff | prune | log | help]
+sync: usage — /sync [status | pull | push | diff | prune | forget <workspace> [apply] | log | help]
   status  show mirror state (default): branch, remote, ahead/behind, dirty, forks
   pull    fetch + merge remote changes (keep-both; confirms first)
   push    mirror + commit + push local changes (confirms first)
   diff    uncommitted changes + HEAD..remote stat (read-only)
   prune   list or delete fork files: --older-than <days> [--apply] (dry run without --apply)
+  forget  preview or forget a workspace on all devices: <name-or-key> [apply] (dry run without apply)
   log     last commits in the sync repository
 ```
 
@@ -194,14 +199,18 @@ sync: cancelled: approval requires an open turn; /sync commands run between turn
 | `cwdMap` | `[]` | 恢复期 cwd 投影表 `[{from, to}]`（最长前缀优先；未命中的跨平台 cwd 归一到 `<sessionRoot>/--unmapped--`，只读） |
 | `followSessionSymlinks` | `false` | 是否跟随 realpath 仍在 `sessionRoot` 内的符号链接（Android/proot 诊断） |
 | `importMode` | `all` | 下行导入过滤：`all` 恢复镜像里全部会话；`non-archived` 跳过标记归档的会话（上行永远完整；取消后下一次拉取补全完整列表） |
-| `workspaceSyncMode` | `all` | 工作区同步范围：`all` 全部工作区（原行为）；`selected` 仅参与 `workspacePaths` 所选工作区，未选项不上传、不导入、不删除已有内容 |
-| `workspacePaths` | `[]` | `workspaceSyncMode: selected` 时勾选的工作区本机绝对路径，至少一项；策略按设备保存在本机 profile |
+| `workspaceSyncMode` | `all` | **上传范围**：`all` 全部允许上传的工作区（原行为）；`selected` 仅上传 `workspacePaths` 所选工作区。不会限制会话/文件接收，也不删除未选工作区的已有内容 |
+| `workspacePaths` | `[]` | `workspaceSyncMode: selected` 时允许上传的工作区本机绝对路径，至少一项；策略按设备保存在本机 profile |
+| `workspaceExcludedPaths` | `[]` | 本机停用的工作区绝对路径：不上传、不接收会话或文件、不自动创建。仅本机生效，不广播、不删云端数据；彻底清理用显式 `sync_forget` |
+| `syncDeliverables` | `false` | 是否同步工作区普通项目文件；不跟随符号链接，自动排除依赖目录/凭据文件。上传按上传范围，接收按独立的 `deliverablesPullMode` |
+| `deliverablesPullMode` | `all` | 文件接收范围：`all` 全部允许的工作区；`selected` 仅 `deliverablesPullPaths`；`inherit` 为旧别名，按 `all` 处理，不跟随上传范围 |
+| `deliverablesPullPaths` | `[]` | `deliverablesPullMode: selected` 时允许接收项目文件的工作区本机绝对路径，至少一项 |
 | `workbenchSetupComplete` | `false` | 图形设置页的配置引导是否已点击完成；仅影响界面进度，不限制同步能力 |
 | `forkRetentionDays` | `0` | fork 保留窗口（天）：`0`（默认）保留全部 fork；`N` 表示每次推送前清理超过 `N` 天的已提交 fork（`30` 即按月策略）。未提交的 fork 永不触碰；删除的字节仍留在镜像历史里 |
 | `confirmVia` | `auto` | 确认通道：`auto`（优先 userQuestions，其次 approval）、`userQuestions`、`approval` |
 
 <details>
-<summary>完整配置表（30 个键）</summary>
+<summary>完整配置表（34 个键）</summary>
 
 | 键 | 默认值 | 含义 |
 |---|---|---|
@@ -222,9 +231,13 @@ sync: cancelled: approval requires an open turn; /sync commands run between turn
 | `cwdMap` | `[]` | 恢复期 cwd 投影表 `[{from, to}]`（最长前缀优先；未命中的跨平台 cwd 归一到 `<sessionRoot>/--unmapped--`，只读） |
 | `followSessionSymlinks` | `false` | 是否跟随 realpath 仍在 `sessionRoot` 内的符号链接（Android/proot 诊断） |
 | `importMode` | `all` | 下行导入过滤：`all` 恢复镜像里全部会话；`non-archived` 跳过标记归档的会话（上行永远完整；取消后下一次拉取补全完整列表） |
-| `workspaceSyncMode` | `all` | 工作区同步范围：`all` 全部工作区；`selected` 仅所选工作区参与上传与导入（双向保守，不删除未选工作区的已有内容） |
-| `workspacePaths` | `[]` | 所选工作区的本机绝对路径；`selected` 时至少一项，且必须是当前已注册或已保存的历史工作区 |
+| `workspaceSyncMode` | `all` | 上传范围：`all` 全部允许上传的工作区；`selected` 仅 `workspacePaths` 所列工作区上传。接收范围独立，不受此项限制 |
+| `workspacePaths` | `[]` | `selected` 时允许上传的工作区本机绝对路径，至少一项；必须是当前已注册或已保存的历史工作区 |
+| `workspaceExcludedPaths` | `[]` | 本机停用（不上传、不接收、不自动创建）的工作区本机绝对路径；仅保存在本机，不广播墓碑，不修改云端已有数据 |
 | `workbenchSetupComplete` | `false` | 图形设置页四步引导是否完成（持久化在 profile，仅影响进度展示） |
+| `syncDeliverables` | `false` | 同步安全的工作区普通文件（排除依赖目录、凭据、模板外 `.env*`、符号链接与 fork 文件）；上传按 `workspaceSyncMode`，接收按独立文件范围 |
+| `deliverablesPullMode` | `all` | 项目文件接收范围：`all` 全部允许的工作区（默认）；`selected` 仅 `deliverablesPullPaths`；`inherit` 是旧别名并归一为 `all`，绝不继承受限的上传范围 |
+| `deliverablesPullPaths` | `[]` | `deliverablesPullMode: selected` 时允许接收项目文件的工作区绝对路径，至少一项 |
 | `forkRetentionDays` | `0` | fork 保留窗口（天）：`0`（默认）保留全部 fork；`N` 表示每次推送前清理超过 `N` 天的已提交 fork（`30` 即按月策略）。未提交的 fork 永不触碰；删除的字节仍留在镜像历史里 |
 | `confirmVia` | `auto` | 确认通道：`auto`（优先 userQuestions，其次 approval）、`userQuestions`、`approval` |
 | `graceMs` | `10000` | git 终止宽限（毫秒） |
